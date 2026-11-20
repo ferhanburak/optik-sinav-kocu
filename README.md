@@ -73,10 +73,10 @@ Okuma ve cloze sorularında ayrıca `g` (grup numarası) bulunur. Grubun ilk sor
 
 ## Durum
 
-- **İçerik:** 473 soru ve 24 konu anlatımı var. 169 soru konu anlatımlarının çözümlü örnekleri, 304 soru çalışma defterinin soru setlerinden (Set A–H, hata tekrar testi); bankayla çakışan 3 soru alınmadı. Bütün soruların anahtarı bağımsız, cevapları görmeden yapılan bir çözümle doğrulandı.
+- **İçerik:** 473 soru ve 24 konu anlatımı var. 169 soru konu anlatımlarının çözümlü örnekleri, 304 soru çalışma defterinin soru setlerinden (Set A–H, hata tekrar testi); bankayla çakışan 3 soru alınmadı. Bütün soruların anahtarı bağımsız, cevapları görmeden yapılan bir çözümle doğrulandı. Kelime bankasında 409 kelime ve kalıp var: 150 yerleşik, 259 çalışma defterinin kelime listesinden (bankada zaten olan 69 kelime alınmadı).
 - **Hata kodları:** Her yanlış kısa bir kodla kaydedilir: `I3` ısınma 3, `S5` set 5, `D2` drill 2, `T7` seviye testi 7, `M41` deneme 41.
 - **Seviye testi:** 27 soru, 17 hata türünün hepsini kapsıyor.
-- **Kelime bankası:** 150 kelime ve kalıp; bunların 30'u edat kalıbı.
+- **Kelime bankası:** 409 kelime ve kalıp; bunların 138'i edat kalıbı.
 - **Uygulama çevrimdışı çalışır;** bulut eşitlemesi isteğe bağlıdır ve internet gelince kendiliğinden yapılır. Karar notu ve haftalık koç yorumu, oturum verisinden kurallara göre yazılır.
 - **Tam deneme:** Okuma bölümünün son 8 sorusu bankada henüz yok, bu yüzden tam deneme şimdilik 72 soruyla açılıyor.
 - **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.

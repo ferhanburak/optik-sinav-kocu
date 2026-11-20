@@ -1,8 +1,10 @@
 // Yerleşik YDS kelime bankası: her oturumda buradan 15 yeni kelime gelir.
 // p: 1 → edat kalıbı
+import { VOCAB_NOTEBOOK } from "./vocab2";
+
 export interface VocabSeed { w: string; m: string; ex: string; p?: 1 }
 
-export const VOCAB_BANK: VocabSeed[] = [
+const VOCAB_BASE: VocabSeed[] = [
   { w: "alleviate", m: "hafifletmek, azaltmak", ex: "The drug helps alleviate chronic pain." },
   { w: "exacerbate", m: "kötüleştirmek, şiddetlendirmek", ex: "Stress can exacerbate skin problems." },
   { w: "abundant", m: "bol, çok miktarda", ex: "Fish are abundant in these waters." },
@@ -154,3 +156,6 @@ export const VOCAB_BANK: VocabSeed[] = [
   { w: "point out", m: "belirtmek, dikkat çekmek", ex: "The author points out several problems." },
   { w: "break down", m: "bozulmak; parçalamak", ex: "Enzymes break down food." },
 ];
+
+// Yerleşik banka + çalışma defterinin kelime listesi.
+export const VOCAB_BANK: VocabSeed[] = [...VOCAB_BASE, ...VOCAB_NOTEBOOK];
