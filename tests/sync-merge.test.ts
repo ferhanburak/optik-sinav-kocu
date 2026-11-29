@@ -1,8 +1,9 @@
 // OPT-MOB-014 mergeStates ayrıntıları
 import { defaultState } from "../src/lib/store";
 import { mergeStates } from "../src/lib/sync";
+import type { Attempt } from "../src/types";
 
-const att = (t: number, fam = "eh") => ({ t, fam, sec: "gramer", ok: 1, fin: 1, u: 0, s: 10, src: "o", rep: 0, lab: "" });
+const att = (t: number, fam = "eh"): Attempt => ({ t, fam, sec: "gramer", ok: 1, fin: 1, u: 0, s: 10, src: "o", rep: 0, lab: "" });
 
 describe("OPT-MOB-014 mergeStates", () => {
   test("aynı durumu kendisiyle birleştirmek veriyi çoğaltmaz (idempotent)", () => {
