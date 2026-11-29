@@ -1,0 +1,145 @@
+{
+  "project": "optik-sinav-kocu",
+  "files": 88,
+  "packages": [
+    {
+      "file": "package.json",
+      "name": "optik-sinav-kocu",
+      "scripts": {
+        "start": "expo start",
+        "android": "expo start --android",
+        "ios": "expo start --ios",
+        "web": "expo start --web",
+        "test": "jest",
+        "typecheck": "tsc --noEmit",
+        "build:web": "node web/build.js",
+        "test:hub": "node -e \"require('fs').mkdirSync('test-results',{recursive:true})\" && jest --ci --json --outputFile=test-results/test-hub-unit.json"
+      },
+      "frameworks": [
+        "Expo ~58.0.25",
+        "React Native 0.88.1",
+        "React 19.3.0",
+        "Supabase JS ^2.119.2",
+        "Jest ~30.5.2"
+      ],
+      "dependencies": 19,
+      "devDependencies": 7
+    }
+  ],
+  "configs": [
+    "app.json",
+    "supabase/config.toml",
+    "tsconfig.json",
+    ".env.example"
+  ],
+  "workflows": [
+    ".github/workflows/test-hub-analyze.yml",
+    ".github/workflows/test-hub.yml"
+  ],
+  "firestore": [],
+  "supabase": {
+    "migrations": 1,
+    "tables": [
+      {
+        "table": "user_state",
+        "rls": true,
+        "policies": 4
+      }
+    ]
+  },
+  "routes": [],
+  "env": [
+    "DEFTER_OUT",
+    "EXPO_PUBLIC_SUPABASE_ANON_KEY",
+    "EXPO_PUBLIC_SUPABASE_URL",
+    "SUPABASE_DB_URL"
+  ],
+  "tests": {
+    "files": 3,
+    "maestroFlows": 0,
+    "catalogCards": 11,
+    "idsInTests": [
+      "OPT-MOB-001",
+      "OPT-MOB-002",
+      "OPT-MOB-003",
+      "OPT-MOB-004",
+      "OPT-MOB-005",
+      "OPT-MOB-006",
+      "OPT-MOB-007",
+      "OPT-MOB-008",
+      "OPT-MOB-009",
+      "OPT-MOB-010",
+      "OPT-MOB-011"
+    ]
+  },
+  "tree": [
+    {
+      "dir": ".github",
+      "files": 2
+    },
+    {
+      "dir": ".github/workflows",
+      "files": 2
+    },
+    {
+      "dir": "assets",
+      "files": 6
+    },
+    {
+      "dir": "src",
+      "files": 49
+    },
+    {
+      "dir": "src/content",
+      "files": 11
+    },
+    {
+      "dir": "src/data",
+      "files": 4
+    },
+    {
+      "dir": "src/lib",
+      "files": 10
+    },
+    {
+      "dir": "src/players",
+      "files": 5
+    },
+    {
+      "dir": "src/screens",
+      "files": 8
+    },
+    {
+      "dir": "src/ui",
+      "files": 10
+    },
+    {
+      "dir": "supabase",
+      "files": 3
+    },
+    {
+      "dir": "supabase/migrations",
+      "files": 1
+    },
+    {
+      "dir": "tests",
+      "files": 16
+    },
+    {
+      "dir": "tests/catalog",
+      "files": 11
+    },
+    {
+      "dir": "tests/rls",
+      "files": 2
+    },
+    {
+      "dir": "tests/security",
+      "files": 1
+    },
+    {
+      "dir": "web",
+      "files": 2
+    }
+  ]
+}

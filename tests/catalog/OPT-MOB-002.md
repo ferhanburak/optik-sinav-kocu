@@ -6,7 +6,7 @@ line: mobile
 type: automated
 priority: critical
 env: ci-supabase
-status: passed
+status: skipped
 ---
 
 ## Amaç
