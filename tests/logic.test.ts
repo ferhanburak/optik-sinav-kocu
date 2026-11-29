@@ -44,6 +44,8 @@ function runChecks() {
     ok(ex >= 4, `${id}: en az 4 çözümlü örnek (${ex})`);
   }
   ok(new Set(VOCAB_BANK.map((v) => v.w.toLowerCase())).size === VOCAB_BANK.length, "kelime bankası tekrar içermiyor");
+  ok(VOCAB_BANK.length === 409, `kelime bankası 409 kelime (${VOCAB_BANK.length})`);
+  ok(VOCAB_BANK.every((v) => v.w.trim() && v.m.trim() && v.ex.trim() && !v.w.includes("◆")), "her kelimenin anlamı ve örneği var");
 
   section("kart");
   // Aile ışıkları
