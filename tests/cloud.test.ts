@@ -87,9 +87,81 @@ describe("OPT-MOB-012 syncNow", () => {
   });
 });
 
+describe("OPT-MOB-022 birden fazla sınavın eşitlenmesi", () => {
+  const todo = (id: string) => ({ id, t: id, done: false });
+  beforeEach(() => {
+    store.openExam("yds");
+    store.replaceState({ ...store.defaultState(), upd: 100 }, "yds");
+  });
+
+  test("eski biçimli kayıt (yalnızca YDS) okunur, YÖKDİL kaydı açılmaz", async () => {
+    mockDb.row = { data: { ...store.defaultState(), upd: 10, todos: [todo("eski")] } };
+    await cloud.syncNow();
+    expect(store.S.todos.map((t) => t.id)).toEqual(["eski"]);
+    expect(store.allStates().yokdil).toBeUndefined();
+    expect(mockDb.upserts.at(-1).data.exams).toBeUndefined();
+  });
+
+  test("YÖKDİL'i hiç açmamış cihaza YÖKDİL kaydı buluttan gelir, YDS ile karışmaz", async () => {
+    mockDb.row = { data: { ...store.defaultState(), upd: 10, exams: { yokdil: { ...store.defaultState("yokdil"), upd: 5, todos: [todo("y")] } } } };
+    await cloud.syncNow();
+    expect(store.stateOf("yokdil").todos.map((t) => t.id)).toEqual(["y"]);
+    expect(store.S.todos).toEqual([]);
+    expect(store.examId).toBe("yds");
+    expect("exams" in store.S).toBe(false);
+  });
+
+  test("iki sınav ayrı ayrı birleşir; tanınmayan sınavın verisi korunur", async () => {
+    store.openExam("yokdil");
+    store.replaceState({ ...store.defaultState("yokdil"), upd: 50, todos: [todo("yerel")] }, "yokdil");
+    mockDb.row = { data: { ...store.defaultState(), upd: 10, todos: [todo("yds")], exams: { yokdil: { ...store.defaultState("yokdil"), upd: 5, todos: [todo("bulut")] }, kpss: { v: 9, gizli: 1 } } } };
+    await cloud.syncNow();
+    const up = mockDb.upserts.at(-1).data;
+    expect(up.todos.map((t: any) => t.id)).toEqual(["yds"]);
+    expect(up.exams.yokdil.todos.map((t: any) => t.id).sort()).toEqual(["bulut", "yerel"]);
+    expect(up.exams.kpss).toEqual({ v: 9, gizli: 1 });
+    expect(store.S.todos.map((t) => t.id).sort()).toEqual(["bulut", "yerel"]); // açık sınav YÖKDİL
+    expect(store.stateOf("yds").todos.map((t) => t.id)).toEqual(["yds"]);
+  });
+
+  test("bulutta olmayan YÖKDİL kaydı yüklenir", async () => {
+    store.openExam("yokdil");
+    store.replaceState({ ...store.defaultState("yokdil"), upd: 50, todos: [todo("yerel")] }, "yokdil");
+    mockDb.row = { data: { ...store.defaultState(), upd: 10 } };
+    await cloud.syncNow();
+    expect(mockDb.upserts.at(-1).data.exams.yokdil.todos.map((t: any) => t.id)).toEqual(["yerel"]);
+  });
+
+  test("resetCloud yalnızca verilen sınavı sıfırlar", async () => {
+    const row = { ...store.defaultState(), upd: 10, todos: [todo("yds")], exams: { yokdil: { ...store.defaultState("yokdil"), todos: [todo("y")] }, kpss: { v: 9 } } };
+    mockDb.row = { data: row };
+    await cloud.resetCloud("yokdil");
+    let up = mockDb.upserts.at(-1).data;
+    expect(up.exams.yokdil.todos).toEqual([]);
+    expect(up.todos.map((t: any) => t.id)).toEqual(["yds"]);
+    expect(up.exams.kpss).toEqual({ v: 9 });
+    await cloud.resetCloud("yds");
+    up = mockDb.upserts.at(-1).data;
+    expect(up.todos).toEqual([]);
+    expect(up.exams.yokdil.todos.map((t: any) => t.id)).toEqual(["y"]);
+  });
+
+  test("resetCloud okuma ya da yazma hatasını fırlatır; okuma hatasında hiçbir şey yazmaz", async () => {
+    mockDb.selectErr = new Error("ağ yok");
+    await expect(cloud.resetCloud("yds")).rejects.toThrow("ağ yok");
+    expect(mockDb.upserts).toHaveLength(0);
+    mockDb.selectErr = null;
+    mockDb.upsertErr = new Error("yazılamadı");
+    await expect(cloud.resetCloud("yds")).rejects.toThrow("yazılamadı");
+    mockDb.upsertErr = null;
+    await cloud.syncNow(); // hata sonrası eşitleme kilitli kalmaz
+    expect(mockDb.upserts.length).toBeGreaterThan(1);
+  });
+});
+
 describe("OPT-MOB-013 resetCloud, signOut, signInGoogle", () => {
   test("resetCloud buluttaki kopyayı boş durumla değiştirir", async () => {
-    await cloud.resetCloud();
+    await cloud.resetCloud("yds");
     const up = mockDb.upserts.at(-1);
     expect(up.user_id).toBe("u2");
     expect(up.data.attempts).toEqual([]);
@@ -104,7 +176,7 @@ describe("OPT-MOB-013 resetCloud, signOut, signInGoogle", () => {
   test("oturum kapanınca resetCloud bir şey yazmaz", async () => {
     authCb("SIGNED_OUT", null);
     await new Promise((r) => setTimeout(r, 10));
-    await cloud.resetCloud();
+    await cloud.resetCloud("yds");
     expect(mockDb.upserts).toHaveLength(0);
   });
 

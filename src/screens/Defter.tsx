@@ -9,7 +9,7 @@ import { LIGHT_ORDER } from "../data/catalog";
 import { POCKET } from "../data/pocket";
 import { defterSpan, retestQuestions, shareDefter, studiedTopics } from "../lib/defter";
 import { nav, useNav } from "../lib/nav";
-import { useStore } from "../lib/store";
+import { curriculum, useStore } from "../lib/store";
 import type { Mistake } from "../types";
 import { LessonView } from "../ui/LessonView";
 import { Opt, Passage } from "../ui/QuestionCard";
@@ -105,7 +105,7 @@ export function Defter() {
       <Card>
         <T v="h3">Konu anlatımları</T>
         <T v="small" muted>Her konunun not almaya uygun anlatımı: adım kutusu, tablolar, çözümlü örnekler ve hatırlanacaklar.</T>
-        {CURRICULUM.filter((x) => LESSONS[x.id]).map((x) => {
+        {curriculum().filter((x) => LESSONS[x.id]).map((x) => {
           const stt = topicStatus(x.id);
           return (
             <Row key={x.id} wrap={false}>

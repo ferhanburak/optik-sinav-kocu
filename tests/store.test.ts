@@ -90,9 +90,9 @@ describe("OPT-MOB-015 store", () => {
     await store.load();
     expect(store.S.onboarded).toBe(false);
   });
-  test("resetAll her şeyi varsayılana çeker", () => {
+  test("resetExam açık sınavı varsayılana çeker", () => {
     store.S.onboarded = true; store.S.skips.push("2026-01-01");
-    store.resetAll();
+    store.resetExam();
     expect(store.S.onboarded).toBe(false);
     expect(store.S.skips).toEqual([]);
   });

@@ -1,10 +1,11 @@
 // Plan motoru. Kullanıcı başta modeli, günleri ve süreyi seçer; sonrasını sistem yönetir:
 // günün türü (konu / açık kapama / deneme), yoğunluk, konunun testle geçilmesi ve önümüzdeki günlerin öngörüsü.
 import { CURRICULUM, FAMILIES, MOCK_MODES, type MockMode } from "../data/catalog";
+import { examName } from "../data/exams";
 import type { Topic } from "../types";
 import { addDays, diffDays, dow, today } from "./dates";
 import { activeTopic, advanceTopic, famEntries, sessionsOn } from "./engine";
-import { S, save } from "./store";
+import { curriculum, examId, S, save } from "./store";
 
 export type DayType = "konu" | "tekrar" | "deneme" | "tanima" | "sinav";
 export type Intensity = "hafif" | "normal" | "yogun";
@@ -242,7 +243,7 @@ export interface PlanDay {
 const isStudyDay = (d: string, days = S.profile.days) => days.includes(dow(d));
 export const completedToday = () => sessionsOn(today()).filter((s) => s.done !== false && (typeOf(s) || s.kind === "tanima" || s.kind === "telafi"));
 /** Sırada bekleyen gerçek konular (aktif olan dahil) */
-const remainingTopics = () => CURRICULUM.filter((c) => !c.kind && S.topics.find((t) => t.id === c.id)?.status !== "tamam");
+const remainingTopics = () => curriculum().filter((c) => !c.kind && S.topics.find((t) => t.id === c.id)?.status !== "tamam");
 
 export function upcoming(count = 7): PlanDay[] {
   const out: PlanDay[] = [];
@@ -266,7 +267,7 @@ export function upcoming(count = 7): PlanDay[] {
     d = addDays(d, 1);
     // Liste sınav gününde biter
     if (exam && d >= exam) {
-      if (d === exam) out.push({ date: d, type: "sinav", title: "YDS sınavı", sure: true });
+      if (d === exam) out.push({ date: d, type: "sinav", title: `${examName(examId)} sınavı`, sure: true });
       break;
     }
     if (!isStudyDay(d)) continue;

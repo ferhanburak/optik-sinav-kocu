@@ -9,7 +9,7 @@ import { nav, useNav } from "../lib/nav";
 import { syncReminders } from "../lib/notify";
 import { expectedFinish, INTENSITY, model, MODELS, schedulePlanChange, systemIntensity, type PlanModel } from "../lib/plan";
 import { cloudReady, resetCloud, signInGoogle, signOut, syncNow, useCloud } from "../lib/cloud";
-import { resetAll, S, save, useStore } from "../lib/store";
+import { examId, resetExam, S, save, setRemind, stateOf, useStore } from "../lib/store";
 import { Btn, Card, Field, Input, Notice, Row, Seg, Spacer, T, toast } from "../ui/kit";
 import { radius, useColors } from "../ui/theme";
 
@@ -122,20 +122,32 @@ function Settings() {
 function Profile() {
   const c = useColors();
   const n = useNav();
-  const s = useStore();
+  useStore();
   const [name, setName] = useState(n.name);
+  const [picked, setPicked] = useState(n.exam || examId);
   const [armed, setArmed] = useState(false);
   const close = () => {
     if (name.trim() !== n.name) nav.setName(name);
     nav.modal(null);
   };
   const mine = EXAMS.filter((x) => n.exams.includes(x.id));
+  // İstatistikler ve sıfırlama bu sınava ait (birden fazla sınav varsa üstteki düğmelerle değişir)
+  const sel = mine.some((x) => x.id === picked) ? picked : mine[0]?.id || examId;
+  const s = stateOf(sel);
   const section = { borderTopWidth: 1, borderColor: c.line, paddingTop: 12, gap: 8 } as const;
   const cl = useCloud();
   const ps = profileStats(s);
   const shown = name.trim() || n.name;
   const hours = ps.minutes >= 60 ? `${Math.floor(ps.minutes / 60)} sa ${ps.minutes % 60} dk` : `${ps.minutes} dk`;
-  const left = s.profile.examSet ? diffDays(today(), s.profile.examDate) : null;
+  const examLine = (id: string) => {
+    const p = stateOf(id).profile;
+    const left = p.examSet ? diffDays(today(), p.examDate) : null;
+    return `${left === null ? "Sınav tarihi girilmedi" : `${fmtDate(p.examDate)} · ${left > 0 ? `${left} gün kaldı` : left === 0 ? "sınav bugün" : "sınav geçti"}`} · hedef ${p.target}`;
+  };
+  const pick = (id: string) => {
+    setPicked(id);
+    setArmed(false); // onay başka sınavın verisini silmesin
+  };
   return (
     <Sheet onClose={close}>
       <Row><T v="h3">Profil</T><Spacer /><Btn sm kind="ghost" title="Kapat" onPress={close} /></Row>
@@ -147,9 +159,11 @@ function Profile() {
         <View style={{ flex: 1, gap: 1 }}>
           <T style={{ fontWeight: "700" }}>{shown || "İsimsiz çalışan"}</T>
           <T v="small" muted>{cl.email ? cl.email : "Misafir · veriler bu cihazda"}</T>
-          {ps.since ? <T v="small" muted>{fmtDate(ps.since)} tarihinden beri çalışıyorsun</T> : null}
+          {ps.since ? <T v="small" muted>{mine.length > 1 ? `${examName(sel)}: ` : ""}{fmtDate(ps.since)} tarihinden beri çalışıyorsun</T> : null}
         </View>
       </Row>
+
+      {mine.length > 1 ? <Seg value={sel} onChange={pick} items={mine.map((x): [string, string] => [x.id, x.name])} /> : null}
 
       <View style={{ backgroundColor: c.glass, borderColor: c.glassLine, borderWidth: 1, borderRadius: radius.tile, padding: 12, gap: 10 }}>
         <Row wrap={false} gap={12}>
@@ -206,11 +220,7 @@ function Profile() {
               <View style={{ flex: 1 }}>
                 <T v="small" style={{ fontWeight: "600" }}>{x.name}</T>
                 <T v="small" muted>{x.desc}</T>
-                {x.id === "yds" ? (
-                  <T v="small" muted>
-                    {left === null ? "Sınav tarihi girilmedi" : `${fmtDate(s.profile.examDate)} · ${left > 0 ? `${left} gün kaldı` : left === 0 ? "sınav bugün" : "sınav geçti"}`} · hedef {s.profile.target}
-                  </T>
-                ) : null}
+                <T v="small" muted>{examLine(x.id)}</T>
               </View>
               <Btn sm kind="ghost" title="Listeden kaldır" onPress={() => { nav.removeExam(x.id); toast(`${x.name} listeden kaldırıldı. Çalışma verilerin duruyor; yeniden ekleyince kaldığın yerden devam edersin.`, 6000); }} />
             </Row>
@@ -231,8 +241,7 @@ function Profile() {
             value={s.profile.remind}
             trackColor={{ true: c.guide }}
             onValueChange={async (v) => {
-              S.profile.remind = v;
-              save();
+              setRemind(v);
               const ok = await syncReminders();
               if (v && !ok) toast("Bildirim izni verilmedi. Telefon ayarlarından açabilirsin.");
             }}
@@ -248,19 +257,23 @@ function Profile() {
       <Account section={section} />
 
       <View style={section}>
-        <T v="small" style={{ fontWeight: "700" }}>Çalışma verileri</T>
-        <T v="small" muted>Oturumlar, yanlışlar, kelimeler ve sınav ayarları silinir. Geri alınamaz.</T>
+        <T v="small" style={{ fontWeight: "700" }}>{examName(sel)} çalışma verileri</T>
+        <T v="small" muted>{examName(sel)} için oturumlar, yanlışlar, kelimeler ve sınav ayarları silinir. Diğer sınavlara dokunulmaz. Geri alınamaz.</T>
         <Row>
           <Btn
             sm
-            title={armed ? "Emin misin? Hepsini sil" : "Çalışma verilerini sıfırla"}
+            title={armed ? `Emin misin? ${examName(sel)} verilerini sil` : `${examName(sel)} verilerini sıfırla`}
             kind={armed ? "pri" : "def"}
             onPress={async () => {
               if (!armed) return setArmed(true);
-              await resetCloud().catch(() => {}); // girişliyse buluttaki kopya da sıfırlanır
-              resetAll();
               setArmed(false);
-              toast("Çalışma verileri sıfırlandı.");
+              try {
+                await resetCloud(sel); // girişliyse buluttaki kopya da sıfırlanır; olmazsa eşitleme eskileri geri getirirdi
+              } catch {
+                return toast("Buluttaki kopya sıfırlanamadı, bu yüzden hiçbir şey silinmedi. İnternetini kontrol edip yeniden dene.", 6000);
+              }
+              resetExam(sel);
+              toast(`${examName(sel)} çalışma verileri sıfırlandı.`);
             }}
           />
           {armed ? <Btn sm kind="ghost" title="Vazgeç" onPress={() => setArmed(false)} /> : null}

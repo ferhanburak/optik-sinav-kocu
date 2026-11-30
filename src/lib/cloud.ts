@@ -7,8 +7,9 @@ import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";
-import { defaultState, normalize, onSaved, replaceState, S } from "./store";
-import { mergeStates } from "./sync";
+import { EXAM_IDS } from "../data/exams";
+import { allStates, defaultState, normalize, onSaved, replaceState } from "./store";
+import { mergeStates, packCloud, unpackCloud } from "./sync";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -59,7 +60,7 @@ let running = false;
 let again = false;
 let debounce: ReturnType<typeof setTimeout> | undefined;
 
-/** Buluttaki durumu çeker, yereldekiyle birleştirir, sonucu iki tarafa da yazar. */
+/** Buluttaki durumu çeker, her sınavı yereldekiyle ayrı ayrı birleştirir, sonucu iki tarafa da yazar. */
 export async function syncNow(): Promise<void> {
   if (!sb || !session) return;
   if (running) {
@@ -72,15 +73,20 @@ export async function syncNow(): Promise<void> {
     const uid = session.user.id;
     const { data, error } = await sb.from(TABLE).select("data").eq("user_id", uid).maybeSingle();
     if (error) throw error;
-    let merged = S;
-    if (data?.data) {
-      const remote = normalize(data.data);
-      // Bu cihaz bu hesapla ilk kez eşitleniyorsa profil ve plan buluttan gelsin
-      const first = (await AsyncStorage.getItem(LAST_USER)) !== uid;
-      merged = mergeStates(first ? { ...S, upd: 0 } : S, remote);
-      replaceState(merged);
+    // Bu cihaz bu hesapla ilk kez eşitleniyorsa profil ve plan buluttan gelsin
+    const first = (await AsyncStorage.getItem(LAST_USER)) !== uid;
+    const remote = unpackCloud(data?.data);
+    const local = allStates();
+    const merged: Record<string, any> = { ...remote }; // bu sürümün tanımadığı sınavlar olduğu gibi korunur
+    for (const id of EXAM_IDS) {
+      const l = local[id];
+      if (remote[id]) {
+        const r = normalize(remote[id], id);
+        merged[id] = l ? mergeStates(first ? { ...l, upd: 0 } : l, r) : r;
+        replaceState(merged[id], id);
+      } else if (l) merged[id] = l;
     }
-    const up = await sb.from(TABLE).upsert({ user_id: uid, data: merged, updated_at: new Date().toISOString() });
+    const up = await sb.from(TABLE).upsert({ user_id: uid, data: packCloud(merged), updated_at: new Date().toISOString() });
     if (up.error) throw up.error;
     await AsyncStorage.setItem(LAST_USER, uid);
     set({ status: "idle", last: Date.now() });
@@ -151,9 +157,23 @@ export async function signOut(): Promise<void> {
   await sb.auth.signOut();
 }
 
-/** Girişliyken sıfırlama: buluttaki kopya da boş durumla değiştirilir, yoksa eşitleme eskileri geri getirirdi. */
-export async function resetCloud(): Promise<void> {
+/**
+ * Girişliyken sıfırlama: buluttaki kopyada yalnızca bu sınav boş durumla değiştirilir, yoksa eşitleme eskileri geri getirirdi.
+ * Diğer sınavlar korunur. Okunamaz ya da yazılamazsa hata fırlatır; o zaman cihazdaki veri de silinmemeli.
+ */
+export async function resetCloud(id: string): Promise<void> {
   if (!sb || !session) return;
-  const fresh = { ...defaultState(), upd: Date.now() };
-  await sb.from(TABLE).upsert({ user_id: session.user.id, data: fresh, updated_at: new Date().toISOString() });
+  const uid = session.user.id;
+  clearTimeout(debounce);
+  while (running) await new Promise((r) => setTimeout(r, 50)); // süren eşitleme eski veriyi geri yazmasın
+  running = true;
+  try {
+    const { data, error } = await sb.from(TABLE).select("data").eq("user_id", uid).maybeSingle();
+    if (error) throw error;
+    const fresh = { ...defaultState(id), upd: Date.now() };
+    const up = await sb.from(TABLE).upsert({ user_id: uid, data: packCloud({ ...unpackCloud(data?.data), [id]: fresh }), updated_at: new Date().toISOString() });
+    if (up.error) throw up.error;
+  } finally {
+    running = false;
+  }
 }

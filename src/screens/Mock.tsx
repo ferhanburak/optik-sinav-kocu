@@ -2,21 +2,23 @@
 import React, { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { MOCK_MODES, SECTIONS, type MockMode } from "../data/catalog";
+import { examName, rulesOf } from "../data/exams";
 import { fmtShort } from "../lib/dates";
 import { mockLayout } from "../lib/engine";
 import { nav } from "../lib/nav";
-import { useStore } from "../lib/store";
+import { examId, useStore } from "../lib/store";
 import { Btn, Card, Empty, Row, T, Table, st } from "../ui/kit";
 
 export function Mock() {
   const s = useStore();
   const [mode, setMode] = useState<MockMode>("full");
   const md = MOCK_MODES[mode];
+  const rules = rulesOf(examId);
   return (
     <ScrollView contentContainerStyle={st.screen}>
       <View>
         <T v="h2">Deneme</T>
-        <T v="small" muted>Gerçek YDS dağılımında. Sayaç ileri sayar; 🔖 Sonra dön ve ★ Emin değilim işaretleri analize girer. 40. sorunun zamanı otomatik kaydedilir.</T>
+        <T v="small" muted>Tam deneme gerçek {examName(examId)} dağılımında. Sayaç ileri sayar; 🔖 Sonra dön ve ★ Emin değilim işaretleri analize girer. 40. sorunun zamanı otomatik kaydedilir.</T>
       </View>
       <Card>
         <View style={{ gap: 6 }}>
@@ -25,7 +27,8 @@ export function Mock() {
           ))}
         </View>
         <T v="small" muted>Bölümler: {mockLayout(mode).map(([sec, n]) => `${SECTIONS[sec]} ${n}`).join(" · ")}</T>
-        <T v="small" muted>Zaman kontrol noktaları: 16. soru ~20 dk · 26. soru ~35 dk · 40. soru ~60 dk.</T>
+        <T v="small" muted>Zaman kontrol noktaları: {rules.pace}.</T>
+        {rules.note ? <T v="small" muted>{rules.note}</T> : null}
         <Row><Btn kind="pri" title={`${md.l}yı başlat`} onPress={() => nav.open({ kind: "mock", mode })} /></Row>
       </Card>
       <Card>

@@ -2,10 +2,11 @@
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { FAMILIES, LETTERS, MOCK_MODES, SECTIONS, type MockMode } from "../data/catalog";
+import { examName } from "../data/exams";
 import { hhmmss, pct, today, uid } from "../lib/dates";
 import { buildMock, famUpdate, recordAttempt } from "../lib/engine";
 import { nav } from "../lib/nav";
-import { S, save } from "../lib/store";
+import { examId, S, save } from "../lib/store";
 import { Opt, Passage } from "../ui/QuestionCard";
 import { Bar, Btn, Card, Chip, Inl, Notice, Row, Spacer, T, Table, toast } from "../ui/kit";
 import { FadeIn, Stagger, ease, haptic } from "../ui/motion";
@@ -183,7 +184,7 @@ function ResultView({ P, label }: { P: any; label: string }) {
       <Stagger>
       <Card>
         <Row gap={16}>
-          {stat(r.n === 80 ? "YDS puanı" : "Tahmini puan", String(r.score), undefined, true)}
+          {stat(r.n === 80 ? `${examName(examId)} puanı` : "Tahmini puan", String(r.score), undefined, true)}
           {stat("Doğru", String(r.c), c.ok)}
           {stat("Yanlış", String(r.w), c.bad)}
           {stat("Boş", String(blank))}

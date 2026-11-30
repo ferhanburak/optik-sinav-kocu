@@ -3,11 +3,11 @@
 import React from "react";
 import { ScrollView, Text, View } from "react-native";
 import { BANK_ALL, LESSONS } from "../content";
-import { EXAMS, type Exam } from "../data/exams";
+import { curriculumOf, EXAMS, rulesOf, type Exam } from "../data/exams";
 import { diffDays, fmtShort, today } from "../lib/dates";
-import { sessionsOn, streakDays } from "../lib/engine";
 import { nav, useNav } from "../lib/nav";
-import { useStore } from "../lib/store";
+import { profileStats } from "../lib/profile";
+import { stateOf, useStore } from "../lib/store";
 import type { State } from "../types";
 import { Brand } from "../ui/Brand";
 import { Chip, Row, T, st, toast } from "../ui/kit";
@@ -15,10 +15,9 @@ import { FadeIn, Press, haptic } from "../ui/motion";
 import { TabIcon } from "../ui/TabBar";
 import { elev, radius, useColors } from "../ui/theme";
 
-/** Eklenen sınavın kısa durumu. Şimdilik çalışma verisi yalnızca YDS için tutuluyor. */
-function examStatus(id: string, s: State): { left: number | null; today: string; todayDone: boolean; last: string | null; streak: number } | null {
-  if (id !== "yds") return null;
-  const done = sessionsOn(today()).length > 0;
+/** Eklenen sınavın kısa durumu; her sınav kendi kaydından okunur. */
+function examStatus(s: State): { left: number | null; today: string; todayDone: boolean; last: string | null; streak: number } {
+  const done = s.sessions.some((x) => x.date === today());
   const skipped = s.skips.includes(today());
   const last = s.sessions[s.sessions.length - 1];
   const left = s.profile.examSet ? diffDays(today(), s.profile.examDate) : null;
@@ -27,19 +26,19 @@ function examStatus(id: string, s: State): { left: number | null; today: string;
     today: done ? "Bugün tamam" : skipped ? "Bugün atlandı" : s.sessions.length ? "Bugünün oturumu bekliyor" : "Henüz başlamadın",
     todayDone: done,
     last: last ? `Son: ${last.c}/${last.n} · ${fmtShort(last.date)}` : null,
-    streak: streakDays(),
+    streak: profileStats(s).streak,
   };
 }
 
 function MyExam({ x, i }: { x: Exam; i: number }) {
   const c = useColors();
-  const s = useStore();
-  const stt = examStatus(x.id, s);
+  useStore();
+  const stt = examStatus(stateOf(x.id));
   return (
     <FadeIn delay={110 + i * 50}>
       <Press
         accessibilityRole="button"
-        accessibilityLabel={`${x.name}. ${stt ? stt.today : x.desc}. Aç.`}
+        accessibilityLabel={`${x.name}. ${stt.today}. Aç.`}
         onPress={() => {
           haptic.tap();
           nav.exam(x.id);
@@ -54,7 +53,7 @@ function MyExam({ x, i }: { x: Exam; i: number }) {
             <Text style={{ fontSize: 24, fontWeight: "800", color: c.ink, letterSpacing: -0.4 }}>{x.name}</Text>
             <T v="small" muted>{x.desc}</T>
           </View>
-          {stt && stt.left !== null ? (
+          {stt.left !== null ? (
             <View style={{ alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.opt, backgroundColor: c.guideSoft }}>
               <Text style={{ fontSize: 20, fontWeight: "800", color: c.guide, fontVariant: ["tabular-nums"] }}>{stt.left}</Text>
               <Text style={{ fontSize: 10, fontWeight: "600", color: c.guide }}>gün</Text>
@@ -63,13 +62,11 @@ function MyExam({ x, i }: { x: Exam; i: number }) {
             <Text style={{ fontSize: 26, color: c.guide, fontWeight: "700" }}>›</Text>
           )}
         </Row>
-        {stt ? (
-          <Row gap={6}>
-            <Chip text={stt.today} color={stt.todayDone ? c.ok : c.guide} />
-            {stt.last ? <Chip text={stt.last} /> : null}
-            {stt.streak > 1 ? <Chip text={`${stt.streak} gün seri`} /> : null}
-          </Row>
-        ) : null}
+        <Row gap={6}>
+          <Chip text={stt.today} color={stt.todayDone ? c.ok : c.guide} />
+          {stt.last ? <Chip text={stt.last} /> : null}
+          {stt.streak > 1 ? <Chip text={`${stt.streak} gün seri`} /> : null}
+        </Row>
       </Press>
     </FadeIn>
   );
@@ -95,7 +92,11 @@ function AddExam({ x, i }: { x: Exam; i: number }) {
           <Chip text={x.ready ? "+ Ekle" : "Yakında"} color={x.ready ? c.guide : undefined} />
         </Row>
         <T v="small" muted>{x.desc}</T>
-        {x.ready && x.id === "yds" ? <T v="small" muted>{Object.keys(LESSONS).length} konu · {BANK_ALL.length} soru · deneme · çalışma defteri</T> : null}
+        {x.ready ? (
+          <T v="small" muted>
+            {curriculumOf(x.id).filter((t) => LESSONS[t.id]).length} konu · {BANK_ALL.filter((q) => !rulesOf(x.id).noSec.includes(q.sec)).length} soru · deneme · çalışma defteri
+          </T>
+        ) : null}
       </Press>
     </FadeIn>
   );

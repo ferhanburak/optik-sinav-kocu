@@ -1,10 +1,11 @@
 // Koçluk motoru: hata aileleri, gizli tekrarlar, soru seçimi, oturum özeti, karar notu
 import { BANK_ALL, LESSONS } from "../content";
-import { CURRICULUM, FAMILIES, LABELS, LIGHT_LABEL, LIGHT_ORDER, MOCK_LAYOUT, SECTIONS, TANIMA_GOAL, type MockMode } from "../data/catalog";
+import { CURRICULUM, FAMILIES, LABELS, LIGHT_LABEL, LIGHT_ORDER, SECTIONS, TANIMA_GOAL, type MockMode } from "../data/catalog";
 import { VOCAB_BANK } from "../data/vocab";
 import type { Attempt, BankQ, CardState, Decision, FamState, Light, Mistake, Question, Topic, VocabItem } from "../types";
+import { rulesOf } from "../data/exams";
 import { addDays, dayOf, dow, fmtShort, pct, shuffle, today, uid } from "./dates";
-import { S, save } from "./store";
+import { examId, S, save, seenOn } from "./store";
 
 /* ---------- Aileler ---------- */
 export function fam(id: string): FamState {
@@ -121,6 +122,12 @@ export function checkTanimaDone(): boolean {
 }
 
 /* ---------- Soru bankası ---------- */
+/** Açık sınavda sorulabilen sorular (ör. YÖKDİL'de diyalog ve restatement yok) */
+export function bank(): BankQ[] {
+  const no = rulesOf(examId).noSec;
+  return no.length ? BANK_ALL.filter((x) => !no.includes(x.sec)) : BANK_ALL;
+}
+
 export function prepBank(x: BankQ): Question {
   const fixed = x.sec === "bozan" || !!x.g;
   const idx = fixed ? [0, 1, 2, 3, 4] : shuffle([0, 1, 2, 3, 4]);
@@ -132,10 +139,10 @@ export function pickBank(pred: (x: BankQ) => boolean, n: number, used: Set<strin
   if (n <= 0) return [];
   const old = addDays(today(), -3);
   const sc = (x: BankQ) => {
-    const s = S.seen[x.bid];
+    const s = seenOn(x.bid);
     return s ? (s >= old ? 2 : 1) : 0;
   };
-  const out = shuffle(BANK_ALL.filter((x) => pred(x) && !used.has(x.bid)))
+  const out = shuffle(bank().filter((x) => pred(x) && !used.has(x.bid)))
     .sort((a, b) => sc(a) - sc(b))
     .slice(0, n);
   out.forEach((x) => used.add(x.bid));
@@ -184,18 +191,24 @@ export function buildBankSet(o: { n: number; warm?: boolean; topic?: Topic | nul
   });
 }
 
-/** Deneme bölümü: okuma 4'lü, cloze 5'li parça grupları; önce hiç çıkmamış, sonra en uzun süredir görülmeyen parçalar */
+/** Deneme bölümü: okuma 4'lü (YÖKDİL'de 3'lü), cloze 5'li parça grupları; önce hiç çıkmamış, sonra en uzun süredir görülmeyen parçalar */
 export function bankSection(s: string, n: number, used: Set<string>): Question[] | null {
   if (s === "okuma" || s === "cloze") {
-    const per = s === "okuma" ? 4 : 5;
+    const per = s === "okuma" ? rulesOf(examId).readPer : 5;
     if (n % per) return null;
     const groups: Record<number, BankQ[]> = {};
-    BANK_ALL.filter((x) => x.sec === s && x.g).forEach((x) => (groups[x.g!] = groups[x.g!] || []).push(x));
-    const last = (g: BankQ[]) => g.reduce((m, x) => ((S.seen[x.bid] || "") > m ? S.seen[x.bid] : m), "");
-    const gs = shuffle(Object.values(groups).filter((g) => g.length === per && !g.some((x) => used.has(x.bid))))
+    bank().filter((x) => x.sec === s && x.g).forEach((x) => (groups[x.g!] = groups[x.g!] || []).push(x));
+    const last = (g: BankQ[]) => g.reduce((m, x) => (seenOn(x.bid) > m ? seenOn(x.bid) : m), "");
+    // Cloze boşlukları numaralı olduğu için parça tam kullanılır; okuma parçasının fazla soruları seçilmeyebilir
+    const fits = (g: BankQ[]) => (s === "okuma" ? g.length >= per : g.length === per);
+    const take = (g: BankQ[]) => {
+      const keep = new Set(shuffle(g).slice(0, per));
+      return g.filter((x) => keep.has(x));
+    };
+    const gs = shuffle(Object.values(groups).filter((g) => fits(g) && !g.some((x) => used.has(x.bid))))
       .sort((a, b) => (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0));
     if (gs.length < n / per) return null;
-    const out = gs.slice(0, n / per).flat();
+    const out = gs.slice(0, n / per).flatMap(take);
     out.forEach((x) => used.add(x.bid));
     return out.map(prepBank);
   }
@@ -214,11 +227,12 @@ export function drillQuestions(f: string): Question[] {
 }
 
 export function mockLayout(mode: MockMode): [string, number][] {
-  if (mode === "full") return MOCK_LAYOUT;
+  const { layout, readPer } = rulesOf(examId);
+  if (mode === "full") return layout;
   if (mode === "half") {
     let left = 40;
     const out: [string, number][] = [];
-    for (const [s, n] of MOCK_LAYOUT) {
+    for (const [s, n] of layout) {
       if (left <= 0) break;
       const k = Math.min(n, left);
       out.push([s, k]);
@@ -226,7 +240,7 @@ export function mockLayout(mode: MockMode): [string, number][] {
     }
     return out;
   }
-  return [["kelime", 2], ["gramer", 4], ["cloze", 5], ["tamamlama", 3], ["ceviri", 2], ["okuma", 4]];
+  return [["kelime", 2], ["gramer", 4], ["cloze", 5], ["tamamlama", 7 - readPer], ["ceviri", 2], ["okuma", readPer]];
 }
 
 /** Bankadan deneme kurar; bankada yetmeyen bölüm atlanır */

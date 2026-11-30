@@ -3,6 +3,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import type { MockMode } from "../data/catalog";
 import { EXAMS } from "../data/exams";
+import { applyPending } from "./plan";
+import { openExam } from "./store";
 
 export type Tab = "bugun" | "plan" | "deneme" | "defter" | "ilerleme";
 export type Player =
@@ -44,6 +46,10 @@ const isReady = (id: unknown): id is string => typeof id === "string" && EXAMS.s
 export const nav = {
   /** Sınavı aç (listede yoksa ekler); null → "Sınavlarım" ekranına dön */
   exam: (exam: string | null) => {
+    if (exam) {
+      openExam(exam); // veriler bu sınavınkine geçer
+      applyPending(); // bu sınavın bekleyen plan değişikliği varsa uygulanır
+    }
     set({ exam, exams: exam && !N.exams.includes(exam) ? [...N.exams, exam] : N.exams, tab: "bugun", modal: null });
     persist();
   },
@@ -80,8 +86,12 @@ export async function loadNav(hasYdsData: boolean) {
     if (hasYdsData && !exams.includes("yds")) exams = ["yds", ...exams];
     const last = isReady(saved?.exam) ? saved.exam : isReady(old) ? old : null;
     set({ exams, name: typeof saved?.name === "string" ? saved.name : "", theme: saved?.theme === "light" || saved?.theme === "dark" ? saved.theme : "system", exam: exams.length === 1 && last && exams.includes(last) ? last : null });
+    if (N.exam) openExam(N.exam);
   } catch {}
 }
+
+/** Kullanıcının eklediği sınavlar (React dışından okumak için) */
+export const myExams = () => N.exams;
 
 export function useNav(): NavState {
   return useSyncExternalStore(

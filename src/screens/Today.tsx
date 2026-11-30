@@ -3,12 +3,13 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { FAMILIES, MOCK_MODES, PLACEMENT, TANIMA_GOAL } from "../data/catalog";
+import { examName } from "../data/exams";
 import { dayOf, diffDays, fmtDate, fmtShort, isYmd, pct, today, uid } from "../lib/dates";
 import { activeTopic, dueFams, famEntries, famsKnown, isTelafi, lightLabel, sessionsOn, streakDays } from "../lib/engine";
 import { nav } from "../lib/nav";
 import { answerGapQuestion, canLight, completedToday, DAY_LABEL, dayPlan, MODELS, FREE_SKIPS_PER_WEEK, INTENSITY, intensityToday, isLightToday, LIGHT_PER_WEEK, lightUsed, planTitle, requestGap, setLight, skipsUsed } from "../lib/plan";
 import { LESSONS } from "../content";
-import { S, save, useStore } from "../lib/store";
+import { examId, S, save, useStore } from "../lib/store";
 import type { Decision } from "../types";
 import { Spark } from "../ui/charts";
 import { Bar, Btn, Card, Chip, Count, Empty, Glass, Input, LightBadge, Row, Spacer, T, st, toast } from "../ui/kit";
@@ -211,7 +212,7 @@ export function Today() {
       {/* Özet */}
       <FadeIn>
         <Glass r={radius.sheet} style={{ padding: 18 }}>
-          <T v="label" color={c.guide}>YDS · {p.examSet ? fmtDate(p.examDate) : "sınav tarihi girilmedi"} · hedef {p.target}+</T>
+          <T v="label" color={c.guide}>{examName(examId)} · {p.examSet ? fmtDate(p.examDate) : "sınav tarihi girilmedi"} · hedef {p.target}+</T>
           <Row wrap={false} gap={16} style={{ alignItems: "center" }}>
             <View style={{ alignItems: "center", minWidth: 76, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.tile, backgroundColor: c.guideSoft }}>
               {p.examSet && left >= 0 ? <Count to={left} color={c.guide} /> : <T v="big" color={c.guide}>—</T>}
@@ -334,7 +335,7 @@ export function Today() {
           <T v="small" muted>ÖSYM'nin çıkmış sınavlarını kendin çözüp sonucunu buraya not edebilirsin.</T>
         )}
         <Row wrap={false}>
-          <Input value={todo} onChangeText={setTodo} placeholder="Ör. 2024-YDS/1'i çöz" style={{ flex: 1 }} onSubmitEditing={() => add()} />
+          <Input value={todo} onChangeText={setTodo} placeholder={`Ör. 2024-${examName(examId)}/1'i çöz`} style={{ flex: 1 }} onSubmitEditing={() => add()} />
           <Btn title="Ekle" onPress={() => add()} />
         </Row>
       </Card>

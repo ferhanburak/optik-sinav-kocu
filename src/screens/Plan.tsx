@@ -2,13 +2,13 @@
 import React, { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { LESSONS } from "../content";
-import { CURRICULUM, FAMILIES, WEEK_NAMES } from "../data/catalog";
+import { FAMILIES, WEEK_NAMES } from "../data/catalog";
 import { addDays, diffDays, DOW, fmtDate, fmtShort, MONTHS, pad, today, ymd } from "../lib/dates";
 import { sessionsOn, topicStatus } from "../lib/engine";
 import { nav } from "../lib/nav";
 import { syncReminders } from "../lib/notify";
 import { canSkipTopics, DAY_LABEL, expectedFinish, model, MODELS, PASS, skipTopic, upcoming } from "../lib/plan";
-import { useStore } from "../lib/store";
+import { curriculum, useStore } from "../lib/store";
 import { Btn, Card, Chip, Notice, Row, Spacer, T, st, toast } from "../ui/kit";
 import { useColors } from "../ui/theme";
 import { startSession } from "./Today";
@@ -18,7 +18,7 @@ export function Plan() {
   const c = useColors();
   const p = s.profile;
   const [month, setMonth] = useState(today().slice(0, 7));
-  const weeks = [...new Set(CURRICULUM.map((x) => x.w))];
+  const weeks = [...new Set(curriculum().map((x) => x.w))];
   const [y, m] = month.split("-").map(Number);
   const first = new Date(y, m - 1, 1);
   const startD = addDays(ymd(first), -((first.getDay() + 6) % 7));
@@ -29,7 +29,7 @@ export function Plan() {
   };
   const days = upcoming(7);
   const fin = expectedFinish();
-  const late = canSkipTopics() || CURRICULUM.some((x) => s.topicLog[x.id]?.skipped);
+  const late = canSkipTopics() || curriculum().some((x) => s.topicLog[x.id]?.skipped);
 
   return (
     <ScrollView contentContainerStyle={st.screen} showsVerticalScrollIndicator={false}>
@@ -72,7 +72,7 @@ export function Plan() {
         {weeks.map((w) => (
           <View key={w} style={{ gap: 6 }}>
             <T v="label" color={c.guide} style={{ marginTop: w ? 10 : 0 }}>Hafta {w} · {WEEK_NAMES[w] || ""}</T>
-            {CURRICULUM.filter((x) => x.w === w).map((x) => {
+            {curriculum().filter((x) => x.w === w).map((x) => {
               const stt = topicStatus(x.id);
               const log = s.topicLog[x.id];
               return (

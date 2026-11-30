@@ -42,6 +42,10 @@ function Main() {
   const n = useNav();
   const Screen = { bugun: Today, plan: Plan, deneme: Mock, defter: Defter, ilerleme: Progress }[n.tab];
   const p = n.player;
+  // Açılışta ve sınav eklenip çıkarılınca hatırlatıcıları tazeler (izin daha önce verildiyse; burada izin sormaz)
+  useEffect(() => {
+    syncReminders(false);
+  }, [n.exams]);
 
   // Sınav seçilmediyse ilk ekran sınav seçimi
   if (!n.exam)
@@ -95,7 +99,6 @@ export default function App() {
       applyPending(); // dünden bekleyen plan değişikliği varsa bugün geçerli olur
       setReady(true);
       initCloud(); // girişliyse buluttaki veriyle eşitler
-      if (S.profile.remind) syncReminders(false); // izin daha önce verildiyse saatleri tazeler; ilk açılışta izin sormaz
     });
   }, []);
   return (

@@ -4,11 +4,12 @@ import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { LESSONS } from "../content";
 import { AREAS, CURRICULUM, FAMILIES, LETTERS } from "../data/catalog";
+import { examName } from "../data/exams";
 import { POCKET } from "../data/pocket";
 import type { Lesson, Mistake, Question, SessionRec } from "../types";
 import { addDays, dayOf, diffDays, fmtDate, fmtShort, pct, today } from "./dates";
 import { fam, famEntries, lightLabel, mistakeRef, pickBank, prepBank } from "./engine";
-import { S } from "./store";
+import { examId, S } from "./store";
 
 const e = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
 const inl = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
@@ -225,14 +226,14 @@ export function defterHTML(): string {
     },
   ];
 
-  const cover = `<div class="cover"><div class="k">YDS · KİŞİSEL ÇALIŞMA DEFTERİ</div><h1>YDS Çalışma Defteri</h1><p style="font-size:16px">Konu anlatımların, çözümlü örnekler, hata analizin ve hata tekrar testin. Adım adım, tekrar edilebilir.</p>
+  const cover = `<div class="cover"><div class="k">${examName(examId)} · KİŞİSEL ÇALIŞMA DEFTERİ</div><h1>${examName(examId)} Çalışma Defteri</h1><p style="font-size:16px">Konu anlatımların, çözümlü örnekler, hata analizin ve hata tekrar testin. Adım adım, tekrar edilebilir.</p>
 <div class="stats"><div class="stat"><span>Sınav</span><b>${p.examSet ? fmtShort(p.examDate) : "—"}</b></div><div class="stat"><span>Hedef</span><b>${p.target}+</b></div><div class="stat"><span>Sınava kalan</span><b>${p.examSet && left >= 0 ? left + " gün" : "—"}</b><span>${fmtShort(today())} itibarıyla</span></div></div>
 <div class="k">BU DEFTERDE</div><ul><li>${topics.length} konu bölümü, ${exN} çözümlü örnek</li><li>${S.mistakes.length} hatanın türüne göre analizi</li><li>${retest.length} soruluk hata tekrar testi</li><li>${S.vocab.length} kelime ve kalıp</li><li>Cep kartı</li><li>Açıklamalı cevap anahtarı</li></ul>
 <p class="q">“${famEntries().some(([, f]) => f.light === "red") ? "Aynı tuzağa ikinci kez düşmemek, yeni konu öğrenmekten hızlı puan getirir." : "Bilgi sende. Her boşlukta 10 saniyelik kontrol: soru tipi → etiket → şık."}”</p>
 <p style="margin-top:60px;font-size:12px">Hafta ${weeks} · ${fmtDate(first)} – ${fmtDate(today())} · Cevap anahtarı en sonda</p></div>`;
   const toc = `<h2>İçindekiler</h2><table class="toc">${secs.map((s, i) => `<tr><td>${i + 1}</td><td><b>${e(s.t)}</b></td><td>${e(s.d)}</td></tr>`).join("")}</table>
 <h2 style="margin-top:18px">Bu defter nasıl kullanılır?</h2><div class="cards"><div class="card"><b style="font-size:13px">1 · Önce konuyu oku</b><small>Her bölüm kuralın mantığıyla başlar, sonra çözümlü örnekler gelir.</small></div><div class="card"><b style="font-size:13px">2 · Hata analizine bak</b><small>Hatalar türüne göre gruplu; “tekrar” rozeti aynı tuzağa yeniden düştüğünü gösterir.</small></div><div class="card"><b style="font-size:13px">3 · Hata tekrar testi</b><small>Her tuzak için yeni soru. Süre tut: soru başına ~75 sn, önce etiketi yaz.</small></div><div class="card"><b style="font-size:13px">4 · Cep kartı</b><small>Akşam tekrarında ya da sınav sabahı ona bak.</small></div></div>`;
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>YDS Çalışma Defteri · ${fmtShort(today())}</title><style>${CSS}</style></head><body>${cover}${toc}
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${examName(examId)} Çalışma Defteri · ${fmtShort(today())}</title><style>${CSS}</style></head><body>${cover}${toc}
 ${secs.map((s, i) => `<div class="sec"><span class="no">${i + 1}</span><div><h2>${e(s.t)}</h2><small>${e(s.d)}</small></div></div>${s.h}`).join("")}
 </body></html>`;
 }
@@ -241,6 +242,6 @@ ${secs.map((s, i) => `<div class="sec"><span class="no">${i + 1}</span><div><h2>
 export async function shareDefter(): Promise<boolean> {
   const { uri } = await Print.printToFileAsync({ html: defterHTML() });
   if (!(await Sharing.isAvailableAsync())) return false;
-  await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: "YDS çalışma defteri", UTI: "com.adobe.pdf" });
+  await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: `${examName(examId)} çalışma defteri`, UTI: "com.adobe.pdf" });
   return true;
 }

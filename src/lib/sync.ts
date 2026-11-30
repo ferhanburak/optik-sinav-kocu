@@ -61,3 +61,18 @@ export function mergeStates(local: State, remote: State): State {
     upd: Math.max(local.upd || 0, remote.upd || 0),
   };
 }
+
+/**
+ * Bulutta kullanıcı başına tek kayıt var: YDS durumu kökte durur (eski kayıtlar ve sürümlerle uyumlu),
+ * diğer sınavlar "exams" altında. Bu iki fonksiyon kaydı sınavlara ayırır ve geri toplar.
+ */
+export function unpackCloud(data: any): Record<string, any> {
+  if (!data || typeof data !== "object") return {};
+  const { exams, ...yds } = data;
+  return { ...(exams && typeof exams === "object" ? exams : {}), ...(yds.v ? { yds } : {}) };
+}
+
+export function packCloud(states: Record<string, any>): any {
+  const { yds, ...exams } = states;
+  return Object.keys(exams).length ? { ...yds, exams } : { ...yds };
+}
