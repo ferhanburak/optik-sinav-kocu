@@ -12,7 +12,6 @@ import { Btn, Card, Empty, Row, T, Table, st } from "../ui/kit";
 export function Mock() {
   const s = useStore();
   const [mode, setMode] = useState<MockMode>("full");
-  const md = MOCK_MODES[mode];
   const rules = rulesOf(examId);
   return (
     <ScrollView contentContainerStyle={st.screen}>
@@ -29,7 +28,7 @@ export function Mock() {
         <T v="small" muted>Bölümler: {mockLayout(mode).map(([sec, n]) => `${SECTIONS[sec]} ${n}`).join(" · ")}</T>
         <T v="small" muted>Zaman kontrol noktaları: {rules.pace}.</T>
         {rules.note ? <T v="small" muted>{rules.note}</T> : null}
-        <Row><Btn kind="pri" title={`${md.l}yı başlat`} onPress={() => nav.open({ kind: "mock", mode })} /></Row>
+        <Row><Btn kind="pri" title="Denemeyi başlat" onPress={() => nav.open({ kind: "mock", mode })} /></Row>
       </Card>
       <Card>
         <T v="h3">Geçmiş denemeler</T>

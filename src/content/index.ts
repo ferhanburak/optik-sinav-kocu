@@ -9,6 +9,7 @@ import { SETS4 } from "./sets4";
 import { SETS5 } from "./sets5";
 import { SETS6 } from "./sets6";
 import { SETS7 } from "./sets7";
+import { SETS8 } from "./sets8";
 import { LESSONS1 } from "./lessons1";
 import { LESSONS2 } from "./lessons2";
 import "./lessons3"; // LESSONS2'ye ikinci partları ekler
@@ -23,7 +24,7 @@ export const qhash = (s: string) => {
 };
 
 export const BANK_ALL: BankQ[] = (() => {
-  const all = [...BANK1, ...BANK2, ...SETS1, ...SETS2, ...SETS3, ...SETS4, ...SETS5, ...SETS6, ...SETS7];
+  const all = [...BANK1, ...BANK2, ...SETS1, ...SETS2, ...SETS3, ...SETS4, ...SETS5, ...SETS6, ...SETS7, ...SETS8];
   const gp: Record<number, string> = {};
   all.forEach((x) => {
     if (x.g && x.p) gp[x.g] = x.p;

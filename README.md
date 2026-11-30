@@ -1,11 +1,11 @@
-# Optik Sınav Koçu (YDS)
+# Optik Sınav Koçu (YDS ve YÖKDİL)
 
-Optik Sınav Koçu, YDS'ye hazırlanan öğrenciler için günlük bir koçluk uygulamasıdır. React Native ve Expo ile yazılmıştır.
+Optik Sınav Koçu, YDS'ye ve YÖKDİL'e (İngilizce) hazırlanan öğrenciler için günlük bir koçluk uygulamasıdır. React Native ve Expo ile yazılmıştır.
 
 Her gün aynı döngü işler: ısınma, kelimeler, konu, çözümlü örnekler, set ve değerlendirme. Ayrıca şunlar vardır:
 
-- **Sınavlarım:** Uygulamanın merkezi. Eklenen sınavlar durumlarıyla (kalan gün, bugünün oturumu, son skor) görünür; yeni sınav buradan eklenir. Şu an YDS hazır; YÖKDİL, KPSS, ALES, TUS ve DUS "Yakında". Tek sınavı olan doğrudan o sınavın menüsüne, birden fazla sınavı olan bu ekrana açılır.
-- **Profil ve ayarlar:** Ad, eklenen sınavlar, bildirimler, görünüm (telefonun ayarı, açık ya da koyu tema) ve veri sıfırlama Profil'de durur (bütün sınavlar için ortak); sınav tarihi, hedef ve saatler her sınavın kendi ayarlarındadır.
+- **Sınavlarım:** Uygulamanın merkezi. Eklenen sınavlar durumlarıyla (kalan gün, bugünün oturumu, son skor) görünür; yeni sınav buradan eklenir. Şu an YDS ve YÖKDİL hazır; KPSS, ALES, TUS ve DUS "Yakında". Her sınavın ilerlemesi, planı, yanlışları ve kelimeleri ayrı tutulur. Tek sınavı olan doğrudan o sınavın menüsüne, birden fazla sınavı olan bu ekrana açılır.
+- **Profil ve ayarlar:** Ad, eklenen sınavlar, bildirimler, görünüm (telefonun ayarı, açık ya da koyu tema) Profil'de durur ve bütün sınavlar için ortaktır. İstatistikler ve veri sıfırlama da Profil'dedir ama seçilen sınava aittir; sınav tarihi, hedef ve saatler her sınavın kendi ayarlarındadır.
 - **Plan:** Kullanıcı başta plan modelini (Uyarlanan, Sıralı, Açık kapama ağırlıklı), çalışma günlerini ve günlük süreyi seçer; sonrasını sistem yönetir. Günün türü (konu günü, açık kapama günü ya da deneme günü) ve yoğunluk sistemce belirlenir. Konu, testinde %70 ve üzeri alınca tamamlanır; biten konu yeniden açılabilir. Haftada bir deneme günü gelir. Sınava iki hafta kala deneme dört günde bire çıkar, yoğunluk artar ve açık kapama daha erken devreye girer. Üst üste iki açık kapama gününden sonra açıklar sürüyorsa sistem kullanıcıya sorar: bir gün daha mı, yeni konuya mı. Plan ekranında bugün ve yarın kesin, sonraki günler beklenen olarak görünür ve liste sınav gününde biter; plan sınava yetişmiyorsa sıradaki konular "Atla" ile çıkarılabilir (geri alınabilir).
 - **Esneklik hakları:** Haftada iki hafif gün; gün atlamak serbesttir ama ertesi gün telafi gelir ve beklenen bitiş kayar. Açık kapatmayı istemek her zaman serbesttir. Plan modeli, çalışma günleri ve günlük süre değişikliği ilk oturumdan sonra yarından geçerli olur; ayar penceresi yeni beklenen bitişi ve yoğunluğu önceden gösterir.
 - **Gizli tekrar:** Hatalar türlerine göre gruplanır. Bir hata türünden yaptığın yanlış, sonraki günlerde yeni bir cümleyle yeniden sorulur.
@@ -40,8 +40,8 @@ Telefona **Expo Go** uygulamasını kur ve terminalde çıkan QR kodu okut. Tara
 | Yol | İçerik |
 |---|---|
 | `App.tsx` | Ana kabuk: üst çubuk, sekmeler, tam ekran oynatıcı, pencereler |
-| `src/content/` | Soru bankası (`bank1.ts`, `bank2.ts`, defter setleri `sets1–4.ts`) ve 24 konu anlatımı (`lessons1–4.ts`) |
-| `src/data/` | Katalog (bölümler, hata türleri, müfredat, seviye testi), kelime bankası ve cep kartı |
+| `src/content/` | Soru bankası (`bank1.ts`, `bank2.ts`, defter setleri `sets1–4.ts`, denemeler için yazılanlar `sets5–8.ts`) ve 24 konu anlatımı (`lessons1–4.ts`) |
+| `src/data/` | Katalog (bölümler, hata türleri, müfredat, seviye testi), sınavlar ve sınava özel kurallar (`exams.ts`), kelime bankası ve cep kartı |
 | `src/lib/` | Motor (`engine.ts`), kayıt (`store.ts`, AsyncStorage), bulut (`cloud.ts`, Supabase) ve birleştirme (`sync.ts`), tarih, gezinme, bildirimler, çalışma defteri (`defter.ts`) |
 | `src/ui/` | Ortak bileşenler, soru kartı, konu anlatımı görünümü, grafikler |
 | `src/screens/` | Sınavlarım, Bugün, Plan, Deneme, Defter (kelimeler dahil), İlerleme, profil ve sınav ayarları |
@@ -73,10 +73,11 @@ Okuma ve cloze sorularında ayrıca `g` (grup numarası) bulunur. Grubun ilk sor
 
 ## Durum
 
-- **İçerik:** 524 soru ve 24 konu anlatımı var. 169 soru konu anlatımlarının çözümlü örnekleri, 304 soru çalışma defterinin soru setlerinden (Set A–H, hata tekrar testi), 51 soru denemeler için ayrıca yazıldı (24 okuma, 10 cloze, 6 çeviri, 6 anlamı bozan cümle, 3 diyalog, 2 restatement); bankayla çakışan 3 soru alınmadı. Bütün soruların anahtarı bağımsız, cevapları görmeden yapılan bir çözümle doğrulandı. Kelime bankasında 409 kelime ve kalıp var: 150 yerleşik, 259 çalışma defterinin kelime listesinden (bankada zaten olan 69 kelime alınmadı).
+- **İçerik:** 539 soru ve 24 konu anlatımı var. 169 soru konu anlatımlarının çözümlü örnekleri, 304 soru çalışma defterinin soru setlerinden (Set A–H, hata tekrar testi), 66 soru denemeler için ayrıca yazıldı (24 okuma, 10 cloze, 18 çeviri, 6 anlamı bozan cümle, 3 diyalog, 2 restatement, 3 paragraf tamamlama); bankayla çakışan 3 soru alınmadı. Bütün soruların anahtarı bağımsız, cevapları görmeden yapılan bir çözümle doğrulandı. Kelime bankasında 409 kelime ve kalıp var: 150 yerleşik, 259 çalışma defterinin kelime listesinden (bankada zaten olan 69 kelime alınmadı).
 - **Hata kodları:** Her yanlış kısa bir kodla kaydedilir: `I3` ısınma 3, `S5` set 5, `D2` drill 2, `T7` seviye testi 7, `M41` deneme 41.
 - **Seviye testi:** 27 soru, 17 hata türünün hepsini kapsıyor.
 - **Kelime bankası:** 409 kelime ve kalıp; bunların 138'i edat kalıbı.
 - **Uygulama çevrimdışı çalışır;** bulut eşitlemesi isteğe bağlıdır ve internet gelince kendiliğinden yapılır. Karar notu ve haftalık koç yorumu, oturum verisinden kurallara göre yazılır.
-- **Tam deneme:** 80 soruyla açılıyor. Okuma bölümü, bankadaki 10 parçadan seçilen 5 parçadan (20 soru) oluşuyor. Denemelerde önce hiç çıkmamış, sonra en uzun süredir görülmeyen parçalar seçiliyor. Bankada, hiç tekrar olmadan iki tam denemeye yetecek kadar soru var; sonrasında sorular tekrar edebilir.
-- **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; soru bankası uygulamayla aynı (524 soru). Yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.
+- **Tam deneme:** İki sınavda da 80 soruyla açılıyor. Okuma bölümü 10 parçadan seçilen 5 parçadan oluşuyor: YDS'de parça başına 4, YÖKDİL'de 3 soru. Denemelerde önce hiç çıkmamış, sonra en uzun süredir görülmeyen parçalar seçiliyor. Soru bankası iki sınavda ortak ve birinde görülen soru diğerinde de görülmüş sayılıyor. Hiçbiri görülmemişse banka, aynı sınavın art arda iki tam denemesine tekrarsız yetiyor; sonrasında sorular tekrar edebilir.
+- **YÖKDİL:** Dağılım ÖSYM'nin 2026-YÖKDİL/1 İngilizce kitapçıklarına göre: 20 kelime ve dilbilgisi (kitapçıkta ayrılmıyor, biz 6 + 14 ayırıyoruz), 10 cloze, 11 cümle tamamlama, 12 çeviri, 6 paragraf tamamlama, 6 anlamı bozan cümle, 15 okuma. Diyalog ve restatement yok; seviye testi ortak olduğu için orada birer tane çıkıyor. İçerik genel akademik İngilizce; fen, sağlık ya da sosyal bilimler alanına özel değil.
+- **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; soru bankası uygulamayla aynı (539 soru). Yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.

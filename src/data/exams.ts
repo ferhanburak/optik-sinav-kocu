@@ -11,7 +11,7 @@ export interface Exam {
 
 export const EXAMS: Exam[] = [
   { id: "yds", name: "YDS", desc: "Yabancı Dil Sınavı · İngilizce", ready: true },
-  { id: "yokdil", name: "YÖKDİL", desc: "İngilizce · genel akademik içerik", ready: false },
+  { id: "yokdil", name: "YÖKDİL", desc: "İngilizce · genel akademik içerik", ready: true },
   { id: "kpss", name: "KPSS", desc: "Genel yetenek ve genel kültür", ready: false },
   { id: "ales", name: "ALES", desc: "Sayısal ve sözel", ready: false },
   { id: "tus", name: "TUS", desc: "Tıpta uzmanlık", ready: false },

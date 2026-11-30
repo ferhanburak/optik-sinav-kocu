@@ -114,6 +114,19 @@ describe("OPT-MOB-023 sınava özel kurallar", () => {
     expect([half.qs.length, half.skipped.length, mini.qs.length, mini.skipped.length]).toEqual([40, 0, 20, 0]);
   });
 
+  test("art arda iki YÖKDİL tam denemesinde hiç ortak soru yok", () => {
+    store.openExam("yokdil");
+    for (let i = 0; i < 20; i++) {
+      store.S.seen = {};
+      const m1 = E.buildMock("full").qs;
+      m1.forEach((x) => { store.S.seen[x.bid!] = "2026-01-01"; });
+      const old = new Set(m1.map((x) => x.bid));
+      const m2 = E.buildMock("full").qs;
+      expect(m2).toHaveLength(80);
+      expect(m2.filter((x) => old.has(x.bid)).map((x) => x.sec)).toEqual([]);
+    }
+  });
+
   test("YÖKDİL'de her hata türü için 3 soruluk alıştırma var, sınavda olmayan bölüm gelmez", () => {
     store.openExam("yokdil");
     for (const f of Object.keys(FAMILIES)) {

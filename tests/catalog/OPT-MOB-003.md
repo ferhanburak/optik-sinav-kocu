@@ -11,7 +11,7 @@ status: passed
 
 ## Amaç
 
-524 soru ve 24 konu anlatımı. Şık sayısı, cevap anahtarı ve kimlikler bozulursa sorular yanlış değerlendirilir.
+539 soru ve 24 konu anlatımı. Şık sayısı, cevap anahtarı ve kimlikler bozulursa sorular yanlış değerlendirilir.
 
 ## Adımlar
 
