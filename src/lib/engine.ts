@@ -184,14 +184,16 @@ export function buildBankSet(o: { n: number; warm?: boolean; topic?: Topic | nul
   });
 }
 
-/** Deneme bölümü: okuma 4'lü, cloze 5'li parça grupları */
+/** Deneme bölümü: okuma 4'lü, cloze 5'li parça grupları; önce hiç çıkmamış, sonra en uzun süredir görülmeyen parçalar */
 export function bankSection(s: string, n: number, used: Set<string>): Question[] | null {
   if (s === "okuma" || s === "cloze") {
     const per = s === "okuma" ? 4 : 5;
     if (n % per) return null;
     const groups: Record<number, BankQ[]> = {};
     BANK_ALL.filter((x) => x.sec === s && x.g).forEach((x) => (groups[x.g!] = groups[x.g!] || []).push(x));
-    const gs = shuffle(Object.values(groups).filter((g) => g.length === per && !g.some((x) => used.has(x.bid))));
+    const last = (g: BankQ[]) => g.reduce((m, x) => ((S.seen[x.bid] || "") > m ? S.seen[x.bid] : m), "");
+    const gs = shuffle(Object.values(groups).filter((g) => g.length === per && !g.some((x) => used.has(x.bid))))
+      .sort((a, b) => (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0));
     if (gs.length < n / per) return null;
     const out = gs.slice(0, n / per).flat();
     out.forEach((x) => used.add(x.bid));

@@ -30,7 +30,7 @@ function runChecks() {
 
   section("icerik");
   // İçerik
-  ok(BANK_ALL.length === 481, `banka 481 soru (${BANK_ALL.length})`);
+  ok(BANK_ALL.length === 497, `banka 497 soru (${BANK_ALL.length})`);
   ok(BANK_ALL.every((q) => q.o.length === 5 && q.a >= 0 && q.a <= 4 && (!q.d.length || (q.d.length === 5 && q.d[q.a] === ""))), "her soru 5 şıklı, cevap ve şık açıklamaları tutarlı");
   ok(new Set(BANK_ALL.map((q) => q.bid)).size === BANK_ALL.length, "soru kimlikleri benzersiz");
   ok(BANK_ALL.every((q) => { const L = LABELS[(FAMILIES[q.fam] || { lab: "" }).lab]; return !(L && L.t === "btn" && q.lab && !(L.o || []).includes(q.lab)); }), "düğmeli etiketler geçerli");
@@ -102,6 +102,23 @@ function runChecks() {
   ok(new Set(full.qs.map((x) => x.bid)).size === full.qs.length, "denemede tekrar yok");
   const g = full.qs.filter((x) => x.sec === "okuma");
   ok(g.length === 20 && g.every((x) => x.p), "okuma soruları parçalı");
+
+  // Art arda denemeler: görülmemiş parçalar ve sorular önce gelir
+  const seenBefore = S.seen;
+  for (let i = 0; i < 20; i++) {
+    S.seen = {};
+    const m1 = E.buildMock("full").qs;
+    m1.forEach((x) => { S.seen[x.bid!] = addDays(today(), -1); });
+    const ids = new Set(m1.map((x) => x.bid));
+    const m2 = E.buildMock("full").qs;
+    const again = (sec: string) => m2.filter((x) => x.sec === sec && ids.has(x.bid)).length;
+    ok(again("cloze") === 0 && again("ceviri") === 0, `ikinci denemede cloze ve çeviri tamamen yeni (${again("cloze")}, ${again("ceviri")})`);
+    ok(again("okuma") === 16, `ikinci denemede yeni okuma parçası var (${again("okuma")} tekrar)`);
+    m2.forEach((x) => { S.seen[x.bid!] = today(); });
+    const ids2 = new Set(m2.filter((x) => x.sec === "cloze").map((x) => x.bid));
+    ok(E.buildMock("full").qs.filter((x) => x.sec === "cloze").every((x) => !ids2.has(x.bid)), "hepsi görüldüyse en eski cloze parçaları gelir");
+  }
+  S.seen = seenBefore;
 
   section("kelime");
   // Kelimeler

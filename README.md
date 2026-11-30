@@ -73,10 +73,10 @@ Okuma ve cloze sorularında ayrıca `g` (grup numarası) bulunur. Grubun ilk sor
 
 ## Durum
 
-- **İçerik:** 481 soru ve 24 konu anlatımı var. 169 soru konu anlatımlarının çözümlü örnekleri, 304 soru çalışma defterinin soru setlerinden (Set A–H, hata tekrar testi), 8 soru tam denemenin okuma bölümü için yazılan iki parçadan; bankayla çakışan 3 soru alınmadı. Bütün soruların anahtarı bağımsız, cevapları görmeden yapılan bir çözümle doğrulandı. Kelime bankasında 409 kelime ve kalıp var: 150 yerleşik, 259 çalışma defterinin kelime listesinden (bankada zaten olan 69 kelime alınmadı).
+- **İçerik:** 497 soru ve 24 konu anlatımı var. 169 soru konu anlatımlarının çözümlü örnekleri, 304 soru çalışma defterinin soru setlerinden (Set A–H, hata tekrar testi), 24 soru denemeler için ayrıca yazıldı (8 okuma, 10 cloze, 6 çeviri); bankayla çakışan 3 soru alınmadı. Bütün soruların anahtarı bağımsız, cevapları görmeden yapılan bir çözümle doğrulandı. Kelime bankasında 409 kelime ve kalıp var: 150 yerleşik, 259 çalışma defterinin kelime listesinden (bankada zaten olan 69 kelime alınmadı).
 - **Hata kodları:** Her yanlış kısa bir kodla kaydedilir: `I3` ısınma 3, `S5` set 5, `D2` drill 2, `T7` seviye testi 7, `M41` deneme 41.
 - **Seviye testi:** 27 soru, 17 hata türünün hepsini kapsıyor.
 - **Kelime bankası:** 409 kelime ve kalıp; bunların 138'i edat kalıbı.
 - **Uygulama çevrimdışı çalışır;** bulut eşitlemesi isteğe bağlıdır ve internet gelince kendiliğinden yapılır. Karar notu ve haftalık koç yorumu, oturum verisinden kurallara göre yazılır.
-- **Tam deneme:** 80 soruyla açılıyor. Okuma bölümü, bankadaki 6 parçadan seçilen 5 parçadan (20 soru) oluşuyor.
-- **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; soru bankası uygulamayla aynı (481 soru). Yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.
+- **Tam deneme:** 80 soruyla açılıyor. Okuma bölümü, bankadaki 6 parçadan seçilen 5 parçadan (20 soru) oluşuyor. Denemelerde önce hiç çıkmamış, sonra en uzun süredir görülmeyen parçalar seçiliyor. Cloze ve çeviri bölümlerinde iki tam denemeye yetecek kadar soru var; sonrasında sorular tekrar edebilir.
+- **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; soru bankası uygulamayla aynı (497 soru). Yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.
