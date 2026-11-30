@@ -199,6 +199,12 @@ export function bankSection(s: string, n: number, used: Set<string>): Question[]
     out.forEach((x) => used.add(x.bid));
     return out.map(prepBank);
   }
+  if (s === "ceviri") {
+    // Gerçek sınavdaki gibi yarısı İngilizce → Türkçe, yarısı Türkçe → İngilizce (kökte Türkçe harf var mı?)
+    const tr = (x: BankQ) => /[çğıöşüÇĞİÖŞÜ]/.test(x.q);
+    const pool = [...pickBank((x) => x.sec === s && !tr(x), Math.ceil(n / 2), used), ...pickBank((x) => x.sec === s && tr(x), Math.floor(n / 2), used)];
+    return pool.length === n ? pool.map(prepBank) : null;
+  }
   const pool = pickBank((x) => x.sec === s && !x.g, n, used);
   return pool.length === n ? pool.map(prepBank) : null;
 }
