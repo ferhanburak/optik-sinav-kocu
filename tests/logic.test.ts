@@ -30,7 +30,7 @@ function runChecks() {
 
   section("icerik");
   // İçerik
-  ok(BANK_ALL.length === 473, `banka 473 soru (${BANK_ALL.length})`);
+  ok(BANK_ALL.length === 481, `banka 481 soru (${BANK_ALL.length})`);
   ok(BANK_ALL.every((q) => q.o.length === 5 && q.a >= 0 && q.a <= 4 && (!q.d.length || (q.d.length === 5 && q.d[q.a] === ""))), "her soru 5 şıklı, cevap ve şık açıklamaları tutarlı");
   ok(new Set(BANK_ALL.map((q) => q.bid)).size === BANK_ALL.length, "soru kimlikleri benzersiz");
   ok(BANK_ALL.every((q) => { const L = LABELS[(FAMILIES[q.fam] || { lab: "" }).lab]; return !(L && L.t === "btn" && q.lab && !(L.o || []).includes(q.lab)); }), "düğmeli etiketler geçerli");
@@ -96,12 +96,12 @@ function runChecks() {
 
   // Denemeler
   const full = E.buildMock("full"), half = E.buildMock("half"), mini = E.buildMock("mini");
-  ok(full.qs.length === 72 && full.skipped.length === 1, `tam deneme 72 (${full.qs.length}, atlanan: ${full.skipped})`);
+  ok(full.qs.length === 80 && !full.skipped.length, `tam deneme 80 (${full.qs.length}, atlanan: ${full.skipped})`);
   ok(half.qs.length === 40 && !half.skipped.length, `yarım deneme 40 (${half.qs.length})`);
   ok(mini.qs.length === 20 && !mini.skipped.length, `mini deneme 20 (${mini.qs.length})`);
   ok(new Set(full.qs.map((x) => x.bid)).size === full.qs.length, "denemede tekrar yok");
   const g = full.qs.filter((x) => x.sec === "okuma");
-  ok(g.length === 12 && g.every((x) => x.p), "okuma soruları parçalı");
+  ok(g.length === 20 && g.every((x) => x.p), "okuma soruları parçalı");
 
   section("kelime");
   // Kelimeler

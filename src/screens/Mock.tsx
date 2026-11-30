@@ -26,7 +26,6 @@ export function Mock() {
         </View>
         <T v="small" muted>Bölümler: {mockLayout(mode).map(([sec, n]) => `${SECTIONS[sec]} ${n}`).join(" · ")}</T>
         <T v="small" muted>Zaman kontrol noktaları: 16. soru ~20 dk · 26. soru ~35 dk · 40. soru ~60 dk.</T>
-        {mode === "full" ? <T v="small" muted>Hazır soru bankası şimdilik tam denemenin okuma bölümünün 12 sorusunu karşılıyor; tam deneme 72 soruyla başlar.</T> : null}
         <Row><Btn kind="pri" title={`${md.l}yı başlat`} onPress={() => nav.open({ kind: "mock", mode })} /></Row>
       </Card>
       <Card>
