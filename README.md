@@ -79,4 +79,4 @@ Okuma ve cloze sorularında ayrıca `g` (grup numarası) bulunur. Grubun ilk sor
 - **Kelime bankası:** 409 kelime ve kalıp; bunların 138'i edat kalıbı.
 - **Uygulama çevrimdışı çalışır;** bulut eşitlemesi isteğe bağlıdır ve internet gelince kendiliğinden yapılır. Karar notu ve haftalık koç yorumu, oturum verisinden kurallara göre yazılır.
 - **Tam deneme:** Okuma bölümünün son 8 sorusu bankada henüz yok, bu yüzden tam deneme şimdilik 72 soruyla açılıyor.
-- **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.
+- **Web sürümü:** `web/optik.html` eski 21 konuyla duruyor; soru bankası uygulamayla aynı (473 soru). Yeni üç konu, cep kartı ve yeni defter yalnızca mobil uygulamada var.
