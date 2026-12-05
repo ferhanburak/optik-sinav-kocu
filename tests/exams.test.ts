@@ -160,7 +160,7 @@ describe("OPT-MOB-023 sınava özel kurallar", () => {
 
 describe("OPT-MOB-024 YÖKDİL alanları", () => {
   const fields = Object.keys(FIELDS) as Field[];
-  const inField = ["cloze", "okuma", "ceviri", "paragraf", "bozan"];
+  const inField = ["cloze", "okuma", "ceviri", "paragraf", "bozan", "tamamlama"];
 
   test("eski soruların alan etiketleri bankadaki sorulara karşılık geliyor", () => {
     const keys = new Set([...BANK_ALL.map((x) => x.bid), ...BANK_ALL.filter((x) => x.g).map((x) => "g" + x.g)]);
@@ -180,7 +180,6 @@ describe("OPT-MOB-024 YÖKDİL alanları", () => {
       const m1 = E.buildMock("full").qs;
       const off = m1.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => x.sec);
       expect(off).toEqual([]);
-      expect(m1.filter((x) => x.sec === "tamamlama" && x.fld === f).length).toBe(Math.min(11, BANK_ALL.filter((x) => x.sec === "tamamlama" && x.fld === f).length));
       m1.forEach((x) => { store.S.seen[x.bid!] = "2026-01-01"; });
       const old = new Set(m1.map((x) => x.bid));
       const m2 = E.buildMock("full");

@@ -30,7 +30,7 @@ function runChecks() {
 
   section("icerik");
   // İçerik
-  ok(BANK_ALL.length === 602, `banka 602 soru (${BANK_ALL.length})`);
+  ok(BANK_ALL.length === 614, `banka 614 soru (${BANK_ALL.length})`);
   ok(BANK_ALL.every((q) => q.o.length === 5 && q.a >= 0 && q.a <= 4 && (!q.d.length || (q.d.length === 5 && q.d[q.a] === ""))), "her soru 5 şıklı, cevap ve şık açıklamaları tutarlı");
   ok(new Set(BANK_ALL.map((q) => q.bid)).size === BANK_ALL.length, "soru kimlikleri benzersiz");
   ok(BANK_ALL.every((q) => { const L = LABELS[(FAMILIES[q.fam] || { lab: "" }).lab]; return !(L && L.t === "btn" && q.lab && !(L.o || []).includes(q.lab)); }), "düğmeli etiketler geçerli");

@@ -18,8 +18,7 @@ YÖKDİL'de seçilen alanın soruları önce gelir. Yanlışsa kullanıcı kendi
 ## Beklenen
 
 - Eski soruların alan etiketleri bankadaki sorulara karşılık gelir; bir parçanın bütün soruları aynı alandadır
-- Her alanda tam denemenin okuma, cloze, çeviri, paragraf tamamlama ve anlamı bozan cümle bölümlerinin tamamı o alandandır
-- Cümle tamamlamada o alanın soruları önce gelir
+- Her alanda tam denemenin okuma, cloze, cümle tamamlama, çeviri, paragraf tamamlama ve anlamı bozan cümle bölümlerinin tamamı o alandandır
 - Görülmemiş soru, alan uyumundan önce gelir: ikinci deneme yine tekrarsızdır
 - Alan seçilmediyse ya da sınav YDS ise alan önceliği uygulanmaz
 

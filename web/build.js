@@ -5,7 +5,7 @@ const path = require("path");
 const src = path.join(__dirname, "..", "src", "content");
 const page = path.join(__dirname, "optik.html");
 // lessons4 bilerek yok: oradaki üç konu bu sürümün müfredatında bulunmuyor
-const files = ["bank1.ts", "bank2.ts", "sets1.ts", "sets2.ts", "sets3.ts", "sets4.ts", "sets5.ts", "sets6.ts", "sets7.ts", "sets8.ts", "sets9.ts", "lessons1.ts", "lessons2.ts", "lessons3.ts"];
+const files = ["bank1.ts", "bank2.ts", "sets1.ts", "sets2.ts", "sets3.ts", "sets4.ts", "sets5.ts", "sets6.ts", "sets7.ts", "sets8.ts", "sets9.ts", "sets10.ts", "lessons1.ts", "lessons2.ts", "lessons3.ts"];
 // TypeScript modülünü düz betiğe çevirir: import satırlarını ve tip açıklamalarını atar
 const toScript = (s) => s.replace(/^import .*\r?\n/gm, "").replace(/^export const (\w+)(?::[^=]+)? = /gm, "const $1=");
 const content = files.map((f) => toScript(fs.readFileSync(path.join(src, f), "utf8"))).join("\n");

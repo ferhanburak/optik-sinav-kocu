@@ -32,7 +32,7 @@ export function Mock() {
         {rules.fields ? (
           <T v="small" muted>
             {s.profile.alan
-              ? `Okuma, cloze, çeviri, paragraf tamamlama, anlamı bozan cümle ve cümle tamamlama soruları önce ${FIELDS[s.profile.alan].n} alanından seçilir; o alanda görmediğin soru kalmazsa genel ve diğer alanlardan sorular gelir.`
+              ? `Kelime ve dilbilgisi dışındaki bütün sorular önce ${FIELDS[s.profile.alan].n} alanından seçilir; o alanda görmediğin soru kalmazsa genel ve diğer alanlardan sorular gelir.`
               : "Alan seçilmedi: sorular bütün alanlardan karışık gelir. Alanını sınav ayarlarından seçebilirsin."}
           </T>
         ) : null}
