@@ -16,7 +16,11 @@ export interface RawQ {
   t?: string; // püf
   g?: number; // parça grubu
   p?: string; // parça metni (grubun ilk sorusunda)
+  fld?: Field; // YÖKDİL alanı (parçalı sorularda grubun ilk sorusunda)
 }
+
+/** YÖKDİL alanları */
+export type Field = "fen" | "saglik" | "sosyal";
 
 /** Oyunda kullanılan soru */
 export interface Question {
@@ -34,6 +38,8 @@ export interface Question {
   x: string;
   d: string[];
   tip: string;
+  /** YÖKDİL alanı; yoksa genel soru */
+  fld?: Field;
   rep: boolean;
   repFrom?: string | null;
 }
@@ -187,6 +193,8 @@ export interface Profile {
   days: number[];
   format: "step" | "all";
   remind: boolean;
+  /** YÖKDİL alanı: sorular önce bu alandan seçilir */
+  alan?: Field;
   /** Plan modeli: kullanıcı başta seçer */
   model?: "sirali" | "uyarlanan" | "acik";
   modelSet?: boolean;

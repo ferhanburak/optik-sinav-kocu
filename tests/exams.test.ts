@@ -1,8 +1,10 @@
 // OPT-MOB-022: sınav başına ayrı kayıt, sınava özel kurallar ve ortak soru bankası
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { LESSONS } from "../src/content";
+import { BANK_ALL, LESSONS } from "../src/content";
+import { FIELD_OF } from "../src/content/fields";
 import { FAMILIES } from "../src/data/catalog";
-import { curriculumOf, EXAM_IDS, RULES } from "../src/data/exams";
+import { curriculumOf, EXAM_IDS, FIELDS, RULES } from "../src/data/exams";
+import type { Field } from "../src/types";
 import * as E from "../src/lib/engine";
 import * as store from "../src/lib/store";
 
@@ -153,5 +155,50 @@ describe("OPT-MOB-023 sınava özel kurallar", () => {
     expect(store.seenOn(first[0].bid!)).toBe("2026-01-01");
     const seen = new Set(first.map((x) => x.bid));
     for (let i = 0; i < 20; i++) expect(E.buildMock("mini").qs.some((x) => seen.has(x.bid))).toBe(false);
+  });
+});
+
+describe("OPT-MOB-024 YÖKDİL alanları", () => {
+  const fields = Object.keys(FIELDS) as Field[];
+  const inField = ["cloze", "okuma", "ceviri", "paragraf", "bozan"];
+
+  test("eski soruların alan etiketleri bankadaki sorulara karşılık geliyor", () => {
+    const keys = new Set([...BANK_ALL.map((x) => x.bid), ...BANK_ALL.filter((x) => x.g).map((x) => "g" + x.g)]);
+    expect(Object.keys(FIELD_OF).filter((k) => !keys.has(k))).toEqual([]);
+    expect(BANK_ALL.filter((x) => x.fld && !fields.includes(x.fld))).toEqual([]);
+    // parçalı sorularda grubun bütün soruları aynı alanda
+    const g: Record<number, Set<string | undefined>> = {};
+    BANK_ALL.filter((x) => x.g).forEach((x) => (g[x.g!] ||= new Set()).add(x.fld));
+    expect(Object.entries(g).filter(([, v]) => v.size > 1).map(([k]) => k)).toEqual([]);
+  });
+
+  test.each(fields)("%s: tam denemenin alanlı bölümleri tamamen o alandan, ikinci deneme yine tekrarsız", (f) => {
+    store.openExam("yokdil");
+    store.S.profile.alan = f;
+    for (let i = 0; i < 10; i++) {
+      store.S.seen = {};
+      const m1 = E.buildMock("full").qs;
+      const off = m1.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => x.sec);
+      expect(off).toEqual([]);
+      expect(m1.filter((x) => x.sec === "tamamlama" && x.fld === f).length).toBe(Math.min(11, BANK_ALL.filter((x) => x.sec === "tamamlama" && x.fld === f).length));
+      m1.forEach((x) => { store.S.seen[x.bid!] = "2026-01-01"; });
+      const old = new Set(m1.map((x) => x.bid));
+      const m2 = E.buildMock("full");
+      expect(m2.qs).toHaveLength(80);
+      expect(m2.qs.filter((x) => old.has(x.bid))).toEqual([]);
+    }
+    store.S.profile.alan = undefined;
+  });
+
+  test("alan seçilmediyse ya da sınav YDS ise alan önceliği yok, denemeler yine eksiksiz", () => {
+    store.openExam("yokdil");
+    store.S.profile.alan = undefined;
+    expect(E.buildMock("full").qs).toHaveLength(80);
+    store.openExam("yds");
+    store.S.profile.alan = "saglik"; // YDS'de alan kullanılmaz
+    const seenFields = new Set<string | undefined>();
+    for (let i = 0; i < 10; i++) E.buildMock("full").qs.filter((x) => x.sec === "okuma").forEach((x) => seenFields.add(x.fld));
+    expect(seenFields.size).toBeGreaterThan(1);
+    store.S.profile.alan = undefined;
   });
 });

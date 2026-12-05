@@ -122,6 +122,12 @@ export function checkTanimaDone(): boolean {
 }
 
 /* ---------- Soru bankası ---------- */
+/** Seçilen alana uzaklık: aynı alan 0, genel 1, başka alan 2 (alan seçilmediyse hep 0) */
+function offField(x: BankQ): number {
+  const want = rulesOf(examId).fields ? S.profile.alan : undefined;
+  return !want ? 0 : x.fld === want ? 0 : x.fld ? 2 : 1;
+}
+
 /** Açık sınavda sorulabilen sorular (ör. YÖKDİL'de diyalog ve restatement yok) */
 export function bank(): BankQ[] {
   const no = rulesOf(examId).noSec;
@@ -134,7 +140,7 @@ export function prepBank(x: BankQ): Question {
   return { ...x, id: uid(), o: idx.map((i) => x.o[i]), a: idx.indexOf(x.a), d: idx.map((i) => x.d[i] || ""), rep: false };
 }
 
-/** Görülmemiş sorulara öncelik ver; son 3 günde görülenler en sona */
+/** Görülmemiş sorulara öncelik ver, son 3 günde görülenler en sona; eşitlikte seçilen alan önce */
 export function pickBank(pred: (x: BankQ) => boolean, n: number, used: Set<string>): BankQ[] {
   if (n <= 0) return [];
   const old = addDays(today(), -3);
@@ -143,7 +149,7 @@ export function pickBank(pred: (x: BankQ) => boolean, n: number, used: Set<strin
     return s ? (s >= old ? 2 : 1) : 0;
   };
   const out = shuffle(bank().filter((x) => pred(x) && !used.has(x.bid)))
-    .sort((a, b) => sc(a) - sc(b))
+    .sort((a, b) => sc(a) * 3 + offField(a) - (sc(b) * 3 + offField(b)))
     .slice(0, n);
   out.forEach((x) => used.add(x.bid));
   return out;
@@ -206,7 +212,7 @@ export function bankSection(s: string, n: number, used: Set<string>): Question[]
       return g.filter((x) => keep.has(x));
     };
     const gs = shuffle(Object.values(groups).filter((g) => fits(g) && !g.some((x) => used.has(x.bid))))
-      .sort((a, b) => (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0));
+      .sort((a, b) => (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : offField(a[0]) - offField(b[0])));
     if (gs.length < n / per) return null;
     const out = gs.slice(0, n / per).flatMap(take);
     out.forEach((x) => used.add(x.bid));

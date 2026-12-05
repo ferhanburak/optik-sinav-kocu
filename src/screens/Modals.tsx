@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Switch, View } from "react-native";
 import { PLACEMENT } from "../data/catalog";
-import { EXAMS, examName } from "../data/exams";
+import { EXAMS, examName, FIELDS, rulesOf } from "../data/exams";
+import type { Field as Alan } from "../types";
 import { diffDays, dow, DOW, fmtDate, fmtShort, isHm, isYmd, today } from "../lib/dates";
 import { profileStats } from "../lib/profile";
 import { nav, useNav } from "../lib/nav";
@@ -63,11 +64,14 @@ function Settings() {
   const close = () => nav.modal(null);
   const newDays = f.days.length ? f.days : [0, 1, 2, 3, 4, 5, 6];
   const now = expectedFinish();
+  const [alan, setAlan] = useState<Alan | undefined>(p.alan);
+  const hasFields = !!rulesOf(examId).fields;
   const then = expectedFinish(newDays);
   const submit = async () => {
     if (!isYmd(f.examDate)) return toast("Sınav tarihini YYYY-AA-GG biçiminde yaz.");
     if (![f.time, f.vocabTime, f.defterTime].every(isHm)) return toast("Saatleri SS:DD biçiminde yaz, ör. 13:58.");
     Object.assign(p, {
+      alan: hasFields ? alan : p.alan,
       examDate: f.examDate, examSet: true, target: +f.target || p.target, time: f.time, vocabTime: f.vocabTime,
       defterDay: f.defterDay, defterTime: f.defterTime, format: f.format,
     });
@@ -84,6 +88,12 @@ function Settings() {
   return (
     <Sheet onClose={close}>
       <Row><T v="h3">{examName(n.exam)} ayarları</T><Spacer /><Btn sm kind="ghost" title="Kapat" onPress={close} /></Row>
+      {hasFields ? (
+        <Field label="Alan">
+          <Seg value={alan || ""} onChange={(v) => setAlan(v as Alan)} items={(Object.keys(FIELDS) as Alan[]).map((k): [string, string] => [k, FIELDS[k].n])} />
+          <T v="small" muted>{alan ? FIELDS[alan].d : "Alan seçilmedi: sorular bütün alanlardan karışık gelir."}</T>
+        </Field>
+      ) : null}
       <Row gap={10} style={{ alignItems: "flex-start" }}>
         <Field label="Sınav tarihi"><Input value={f.examDate} onChangeText={up("examDate")} placeholder="YYYY-AA-GG" /></Field>
         <Field label="Hedef puan"><Input value={f.target} onChangeText={up("target")} keyboardType="numeric" /></Field>
@@ -142,7 +152,8 @@ function Profile() {
   const examLine = (id: string) => {
     const p = stateOf(id).profile;
     const left = p.examSet ? diffDays(today(), p.examDate) : null;
-    return `${left === null ? "Sınav tarihi girilmedi" : `${fmtDate(p.examDate)} · ${left > 0 ? `${left} gün kaldı` : left === 0 ? "sınav bugün" : "sınav geçti"}`} · hedef ${p.target}`;
+    const al = rulesOf(id).fields ? (p.alan ? `${FIELDS[p.alan].n} · ` : "Alan seçilmedi · ") : "";
+    return `${al}${left === null ? "Sınav tarihi girilmedi" : `${fmtDate(p.examDate)} · ${left > 0 ? `${left} gün kaldı` : left === 0 ? "sınav bugün" : "sınav geçti"}`} · hedef ${p.target}`;
   };
   const pick = (id: string) => {
     setPicked(id);
@@ -310,7 +321,33 @@ export function Modals() {
   if (!n.modal) return null;
   if (n.modal.kind === "settings") return <Settings />;
   if (n.modal.kind === "profile") return <Profile />;
+  if (n.modal.kind === "field") return <FieldPick />;
   return <IntroChoice sk={n.modal.sk} />;
+}
+
+/** YÖKDİL'i ilk açınca alan seçimi; sonra sınav ayarlarından değişir */
+function FieldPick() {
+  const c = useColors();
+  const close = () => nav.modal(null);
+  const pick = (k: Alan) => {
+    S.profile.alan = k;
+    save();
+    close();
+    toast(`Alanın: ${FIELDS[k].n}. İstersen sınav ayarlarından değiştirebilirsin.`);
+  };
+  return (
+    <Sheet onClose={close}>
+      <T v="h3">Hangi alanda sınava gireceksin?</T>
+      <T v="small" muted>YÖKDİL'de okuma, cloze, çeviri ve paragraf soruları alanına göre değişir. Denemelerde ve setlerde önce kendi alanından sorular gelir; o alanda soru kalmazsa genel ve diğer alanlardan sorular kullanılır.</T>
+      {(Object.keys(FIELDS) as Alan[]).map((k) => (
+        <Pressable key={k} accessibilityRole="button" accessibilityLabel={`${FIELDS[k].n}. ${FIELDS[k].d}`} onPress={() => pick(k)} style={{ borderWidth: 1, borderColor: c.guideLine, borderRadius: radius.tile, padding: 14, gap: 2 }}>
+          <T style={{ fontWeight: "700" }}>{FIELDS[k].n}</T>
+          <T v="small" muted>{FIELDS[k].d}</T>
+        </Pressable>
+      ))}
+      <Btn kind="ghost" title="Sonra seçerim" onPress={close} />
+    </Sheet>
+  );
 }
 
 /** Hesap: isteğe bağlı Google girişi ve cihazlar arası eşitleme */

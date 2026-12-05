@@ -2,9 +2,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 import type { MockMode } from "../data/catalog";
-import { EXAMS } from "../data/exams";
+import { EXAMS, rulesOf } from "../data/exams";
 import { applyPending } from "./plan";
-import { openExam } from "./store";
+import { openExam, S } from "./store";
 
 export type Tab = "bugun" | "plan" | "deneme" | "defter" | "ilerleme";
 export type Player =
@@ -13,7 +13,7 @@ export type Player =
   | { kind: "place" }
   | { kind: "mock"; mode: MockMode }
   | { kind: "vrev" };
-export type Modal = { kind: "settings" } | { kind: "profile" } | { kind: "intro"; sk: "normal" | "short" | "A" | "B" } | null;
+export type Modal = { kind: "settings" } | { kind: "profile" } | { kind: "field" } | { kind: "intro"; sk: "normal" | "short" | "A" | "B" } | null;
 
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -50,7 +50,9 @@ export const nav = {
       openExam(exam); // veriler bu sınavınkine geçer
       applyPending(); // bu sınavın bekleyen plan değişikliği varsa uygulanır
     }
-    set({ exam, exams: exam && !N.exams.includes(exam) ? [...N.exams, exam] : N.exams, tab: "bugun", modal: null });
+    // Alan seçilen sınavda (YÖKDİL) alan henüz seçilmediyse önce onu sor
+    const ask = !!exam && !!rulesOf(exam).fields && !S.profile.alan;
+    set({ exam, exams: exam && !N.exams.includes(exam) ? [...N.exams, exam] : N.exams, tab: "bugun", modal: ask ? { kind: "field" } : null });
     persist();
   },
   /** Sınavı listeden kaldırır; çalışma verileri silinmez */

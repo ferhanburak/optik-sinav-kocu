@@ -1,5 +1,5 @@
 // Sınav listesi ve sınava özel kurallar. "ready" olanlar açılır; diğerleri seçim ekranında "Yakında" olarak görünür.
-import type { Topic } from "../types";
+import type { Field, Topic } from "../types";
 import { CURRICULUM, MOCK_LAYOUT } from "./catalog";
 
 export interface Exam {
@@ -11,7 +11,7 @@ export interface Exam {
 
 export const EXAMS: Exam[] = [
   { id: "yds", name: "YDS", desc: "Yabancı Dil Sınavı · İngilizce", ready: true },
-  { id: "yokdil", name: "YÖKDİL", desc: "İngilizce · genel akademik içerik", ready: true },
+  { id: "yokdil", name: "YÖKDİL", desc: "İngilizce · fen, sağlık ya da sosyal bilimler", ready: true },
   { id: "kpss", name: "KPSS", desc: "Genel yetenek ve genel kültür", ready: false },
   { id: "ales", name: "ALES", desc: "Sayısal ve sözel", ready: false },
   { id: "tus", name: "TUS", desc: "Tıpta uzmanlık", ready: false },
@@ -33,7 +33,16 @@ export interface ExamRules {
   pace: string;
   /** Deneme ekranındaki ek not */
   note?: string;
+  /** Alan seçilen sınav (YÖKDİL): sorular önce seçilen alandan gelir */
+  fields?: boolean;
 }
+
+/** YÖKDİL alanları ve açıklamaları */
+export const FIELDS: Record<Field, { n: string; d: string }> = {
+  fen: { n: "Fen Bilimleri", d: "Fizik, kimya, biyoloji, yer ve çevre bilimleri, mühendislik" },
+  saglik: { n: "Sağlık Bilimleri", d: "Tıp, hemşirelik, eczacılık, diş hekimliği, beslenme" },
+  sosyal: { n: "Sosyal Bilimler", d: "Tarih, ekonomi, eğitim, psikoloji, hukuk, sosyoloji" },
+};
 
 export const RULES: Record<string, ExamRules> = {
   yds: { layout: MOCK_LAYOUT, readPer: 4, noSec: [], noTopic: [], pace: "16. soru ~20 dk · 26. soru ~35 dk · 40. soru ~60 dk" },
@@ -44,7 +53,7 @@ export const RULES: Record<string, ExamRules> = {
     noSec: ["diyalog", "restatement"],
     noTopic: ["t19", "t20"],
     pace: "20. soru ~25 dk · 30. soru ~40 dk · 40. soru ~60 dk",
-    note: "Sorular genel akademik İngilizce; fen, sağlık ya da sosyal bilimler alanına özel değil.",
+    fields: true,
   },
 };
 

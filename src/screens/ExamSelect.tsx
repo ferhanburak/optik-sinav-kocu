@@ -3,7 +3,7 @@
 import React from "react";
 import { ScrollView, Text, View } from "react-native";
 import { BANK_ALL, LESSONS } from "../content";
-import { curriculumOf, EXAMS, rulesOf, type Exam } from "../data/exams";
+import { curriculumOf, EXAMS, FIELDS, rulesOf, type Exam } from "../data/exams";
 import { diffDays, fmtShort, today } from "../lib/dates";
 import { nav, useNav } from "../lib/nav";
 import { profileStats } from "../lib/profile";
@@ -33,7 +33,9 @@ function examStatus(s: State): { left: number | null; today: string; todayDone: 
 function MyExam({ x, i }: { x: Exam; i: number }) {
   const c = useColors();
   useStore();
-  const stt = examStatus(stateOf(x.id));
+  const st = stateOf(x.id);
+  const stt = examStatus(st);
+  const alan = rulesOf(x.id).fields ? (st.profile.alan ? FIELDS[st.profile.alan].n : "Alan seçilmedi") : null;
   return (
     <FadeIn delay={110 + i * 50}>
       <Press
@@ -51,7 +53,7 @@ function MyExam({ x, i }: { x: Exam; i: number }) {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 24, fontWeight: "800", color: c.ink, letterSpacing: -0.4 }}>{x.name}</Text>
-            <T v="small" muted>{x.desc}</T>
+            <T v="small" muted>{alan ? `İngilizce · ${alan}` : x.desc}</T>
           </View>
           {stt.left !== null ? (
             <View style={{ alignItems: "center", paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.opt, backgroundColor: c.guideSoft }}>

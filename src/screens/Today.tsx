@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { FAMILIES, MOCK_MODES, PLACEMENT, TANIMA_GOAL } from "../data/catalog";
-import { examName } from "../data/exams";
+import { examName, FIELDS, rulesOf } from "../data/exams";
 import { dayOf, diffDays, fmtDate, fmtShort, isYmd, pct, today, uid } from "../lib/dates";
 import { activeTopic, dueFams, famEntries, famsKnown, isTelafi, lightLabel, sessionsOn, streakDays } from "../lib/engine";
 import { nav } from "../lib/nav";
@@ -212,7 +212,7 @@ export function Today() {
       {/* Özet */}
       <FadeIn>
         <Glass r={radius.sheet} style={{ padding: 18 }}>
-          <T v="label" color={c.guide}>{examName(examId)} · {p.examSet ? fmtDate(p.examDate) : "sınav tarihi girilmedi"} · hedef {p.target}+</T>
+          <T v="label" color={c.guide}>{examName(examId)}{rulesOf(examId).fields ? ` · ${p.alan ? FIELDS[p.alan].n : "alan seçilmedi"}` : ""} · {p.examSet ? fmtDate(p.examDate) : "sınav tarihi girilmedi"} · hedef {p.target}+</T>
           <Row wrap={false} gap={16} style={{ alignItems: "center" }}>
             <View style={{ alignItems: "center", minWidth: 76, paddingVertical: 8, paddingHorizontal: 10, borderRadius: radius.tile, backgroundColor: c.guideSoft }}>
               {p.examSet && left >= 0 ? <Count to={left} color={c.guide} /> : <T v="big" color={c.guide}>—</T>}

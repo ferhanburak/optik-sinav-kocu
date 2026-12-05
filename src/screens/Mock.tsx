@@ -7,6 +7,7 @@ import { fmtShort } from "../lib/dates";
 import { mockLayout } from "../lib/engine";
 import { nav } from "../lib/nav";
 import { examId, useStore } from "../lib/store";
+import { FIELDS } from "../data/exams";
 import { Btn, Card, Empty, Row, T, Table, st } from "../ui/kit";
 
 export function Mock() {
@@ -28,6 +29,13 @@ export function Mock() {
         <T v="small" muted>Bölümler: {mockLayout(mode).map(([sec, n]) => `${SECTIONS[sec]} ${n}`).join(" · ")}</T>
         <T v="small" muted>Zaman kontrol noktaları: {rules.pace}.</T>
         {rules.note ? <T v="small" muted>{rules.note}</T> : null}
+        {rules.fields ? (
+          <T v="small" muted>
+            {s.profile.alan
+              ? `Okuma, cloze, çeviri, paragraf tamamlama, anlamı bozan cümle ve cümle tamamlama soruları önce ${FIELDS[s.profile.alan].n} alanından seçilir; o alanda görmediğin soru kalmazsa genel ve diğer alanlardan sorular gelir.`
+              : "Alan seçilmedi: sorular bütün alanlardan karışık gelir. Alanını sınav ayarlarından seçebilirsin."}
+          </T>
+        ) : null}
         <Row><Btn kind="pri" title="Denemeyi başlat" onPress={() => nav.open({ kind: "mock", mode })} /></Row>
       </Card>
       <Card>

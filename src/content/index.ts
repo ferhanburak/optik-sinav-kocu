@@ -1,5 +1,5 @@
 // Yerleşik içerik: konu anlatımları ve soru bankası
-import type { BankQ, Lesson } from "../types";
+import type { BankQ, Field, Lesson } from "../types";
 import { BANK1 } from "./bank1";
 import { BANK2 } from "./bank2";
 import { SETS1 } from "./sets1";
@@ -10,6 +10,8 @@ import { SETS5 } from "./sets5";
 import { SETS6 } from "./sets6";
 import { SETS7 } from "./sets7";
 import { SETS8 } from "./sets8";
+import { SETS9 } from "./sets9";
+import { FIELD_OF } from "./fields";
 import { LESSONS1 } from "./lessons1";
 import { LESSONS2 } from "./lessons2";
 import "./lessons3"; // LESSONS2'ye ikinci partları ekler
@@ -24,13 +26,17 @@ export const qhash = (s: string) => {
 };
 
 export const BANK_ALL: BankQ[] = (() => {
-  const all = [...BANK1, ...BANK2, ...SETS1, ...SETS2, ...SETS3, ...SETS4, ...SETS5, ...SETS6, ...SETS7, ...SETS8];
+  const all = [...BANK1, ...BANK2, ...SETS1, ...SETS2, ...SETS3, ...SETS4, ...SETS5, ...SETS6, ...SETS7, ...SETS8, ...SETS9];
   const gp: Record<number, string> = {};
+  const gf: Record<number, Field> = {};
   all.forEach((x) => {
     if (x.g && x.p) gp[x.g] = x.p;
+    if (x.g && x.fld) gf[x.g] = x.fld;
   });
-  return all.map((x) => ({
-    bid: qhash((x.g ? "g" + x.g : "") + x.q),
+  return all.map((x) => {
+    const bid = qhash((x.g ? "g" + x.g : "") + x.q);
+    return {
+    bid,
     fam: x.f,
     sec: x.s,
     g: x.g || null,
@@ -43,5 +49,7 @@ export const BANK_ALL: BankQ[] = (() => {
     x: x.x || "",
     d: x.d || [],
     tip: x.t || "",
-  }));
+    fld: x.fld || (x.g ? gf[x.g] || FIELD_OF["g" + x.g] : FIELD_OF[bid]),
+  };
+  });
 })();
