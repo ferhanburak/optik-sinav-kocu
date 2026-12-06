@@ -12,6 +12,9 @@ import { SETS7 } from "./sets7";
 import { SETS8 } from "./sets8";
 import { SETS9 } from "./sets9";
 import { SETS10 } from "./sets10";
+import { SETS11 } from "./sets11";
+import { SETS12 } from "./sets12";
+import { SETS13 } from "./sets13";
 import { FIELD_OF } from "./fields";
 import { LESSONS1 } from "./lessons1";
 import { LESSONS2 } from "./lessons2";
@@ -27,7 +30,7 @@ export const qhash = (s: string) => {
 };
 
 export const BANK_ALL: BankQ[] = (() => {
-  const all = [...BANK1, ...BANK2, ...SETS1, ...SETS2, ...SETS3, ...SETS4, ...SETS5, ...SETS6, ...SETS7, ...SETS8, ...SETS9, ...SETS10];
+  const all = [...BANK1, ...BANK2, ...SETS1, ...SETS2, ...SETS3, ...SETS4, ...SETS5, ...SETS6, ...SETS7, ...SETS8, ...SETS9, ...SETS10, ...SETS11, ...SETS12, ...SETS13];
   const gp: Record<number, string> = {};
   const gf: Record<number, Field> = {};
   all.forEach((x) => {

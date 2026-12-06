@@ -172,7 +172,7 @@ describe("OPT-MOB-024 YÖKDİL alanları", () => {
     expect(Object.entries(g).filter(([, v]) => v.size > 1).map(([k]) => k)).toEqual([]);
   });
 
-  test.each(fields)("%s: tam denemenin alanlı bölümleri tamamen o alandan, ikinci deneme yine tekrarsız", (f) => {
+  test.each(fields)("%s: art arda iki tam denemenin alanlı bölümleri tamamen o alandan ve tekrarsız", (f) => {
     store.openExam("yokdil");
     store.S.profile.alan = f;
     for (let i = 0; i < 10; i++) {
@@ -185,6 +185,7 @@ describe("OPT-MOB-024 YÖKDİL alanları", () => {
       const m2 = E.buildMock("full");
       expect(m2.qs).toHaveLength(80);
       expect(m2.qs.filter((x) => old.has(x.bid))).toEqual([]);
+      expect(m2.qs.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => x.sec)).toEqual([]);
     }
     store.S.profile.alan = undefined;
   });
