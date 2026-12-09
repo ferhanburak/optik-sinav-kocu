@@ -336,6 +336,7 @@ const LABELS={
 const LIGHT={red:{c:"var(--bad)",l:"açık"},yellow:{c:"var(--warn)",l:"düzeliyor"},green:{c:"var(--ok)",l:"oturdu"},none:{c:"var(--line)",l:"veri yok"}};
 const CURRICULUM=[
   {w:0,id:"t0",t:"Seviye testi",kind:"mock",f:[]},
+  {w:1,id:"tf",t:"Altın kural: “Fiil var mı?”",f:["eh"]},
   {w:1,id:"t1",t:"Bağlaçlar: zıtlık",f:["eh"]},
   {w:1,id:"t2",t:"Bağlaçlar: sebep, sonuç, amaç",f:["eh"]},
   {w:1,id:"t3",t:"Bağlaçlar: koşul",f:["kosul","eh"]},
@@ -351,6 +352,8 @@ const CURRICULUM=[
   {w:3,id:"t13",t:"Edatlar 2: Türkçe ek → edat, sıfat + edat",f:["edat"]},
   {w:3,id:"t14",t:"Phrasal verbs",f:["kelime"]},
   {w:3,id:"t15",t:"Kelime türetme",f:["turetme"]},
+  {w:3,id:"tk",t:"Kelime ve anlam tuzakları",f:["kelime"]},
+  {w:3,id:"tc",t:"10 saniyelik kontrol kartı",f:[]},
   {w:4,id:"t16",t:"Okuma stratejileri",f:["okuma"]},
   {w:4,id:"t17",t:"Paragraf tamamlama",f:["paragraf"]},
   {w:4,id:"t18",t:"Anlamı bozan cümle",f:["paragraf"]},
@@ -379,7 +382,7 @@ const TRICKS=[
   ["Çapa","Tense'e şıklara bakarak değil, çapaya bakarak karar ver: ipucu → tense."],
   ["Kanıt","Kanıt yoksa cevap yok. Yorum yapma, parçada ne yazıyorsa o."],
   ["Hız","Soru başına en az ~75 sn. Hızlanınca bilinen kural kaçıyor."],
-  ["10 sn kontrol","Hangi aile? (E/H, çapa, devrik, T/E, tür) → etiketi yaz → sonra şık."],
+  ["10 sn kontrol","Hangi soru tipi? (E/H, çapa, devrik, T/E, kelime türü) → etiketi yaz → sonra şık."],
   ["30 sn reset","Kalemi bırak, 3 nefes al, soru kökünü yeniden oku, kanıtı yaz."]
 ];
 const DIAG=["Kuralı bilmiyordum","Kuralı karıştırdım","Hızlı geçtim","Etiketi yazmadım","Kelimeyi bilmiyordum","Şıkları yanlış eledim","Yanlış tıkladım"];
@@ -1778,6 +1781,197 @@ LESSONS2.t20.parts.push({baslik:"İlk repliğin boş olduğu diyaloglar",anlatim
   {q:"Ahmet: The city plans to turn the old factory into a museum.\nSelin: ----\nAhmet: True, but the building has historical value, and a museum would attract tourists.",o:["I've never visited a museum.","The factory closed for financial reasons.","Wouldn't it be better to build affordable housing there instead?","Tourists prefer beaches.","When will the factory reopen?"],a:2,neden:"'True, but…' bir alternatifi kabul edip karşı çıkar → Selin konut önermiş.",celdiriciler:["Ahmet'in cevabı uymaz.","Bilgi; itiraz değil.","","Cevap uymaz.","Anlamsız."]}],
  ornek_soru:{q:"Patient: ----\nDoctor: Don't worry, it's a very common side effect and it should disappear in a few days.",o:["I've been feeling a bit dizzy since I started the new medicine.","I'd like to make an appointment.","How much does the treatment cost?","My brother is also a doctor.","I'm feeling much better, thank you."],a:0,cevap:"Doktor 'yaygın bir yan etki' diyor → hasta yeni ilaçtan sonra bir şikâyet bildirmiş."}});
 
+/* Optik YDS konu anlatımları, bölüm 4: altın kural (Fiil var mı?), kelime ve anlam tuzakları, 10 saniyelik kontrol kartı.
+   "tatbikat": cevabı yanda duran hızlı alıştırma tablosu (ilk sütun soru, diğerleri cevap). */
+const LESSONS4={
+tf:{mantik:"Her bağlaç sorusunda ilk iş anlam değil **yapı**:\n- **1.** Şıklara bakma. Boşluktan virgüle kadar oku.\n- **2.** Bu kısımda **çekimli ana fiil** var mı? Evet → **E**, hayır → **H**, `; ___ ,` → **GZ**.\n- **3.** E → bağlaç, H → edat, GZ → geçiş zarfı. Anlam ikinci adım.",
+ terimler:[{terim:"Çekimli fiil",tanim:"Özneyle zamana göre çekilmiş, tek başına cümle kurabilen fiil.",ornek:"the road was closed → 'was closed' çekimli"},{terim:"İsim öbeği",tanim:"İçinde fiil görünse bile bütünüyle isim gibi davranan grup.",ornek:"the warnings issued by the ministry"}],
+ kontrol:["Şıklara bakmadan E / H / GZ yaz.","that'li ya da V3'lü kısmı paranteze al.","Parantezden sonra ana fiil var mı diye virgüle kadar oku.","H yazdıysan bağlaç şıklarını hemen ele."],
+ parts:[
+ {baslik:"E / H / GZ etiketi",anlatim:"Bağlaç ile edat aynı anlamı verebilir (although = despite). Aralarındaki fark **arkadan gelen yapıdır**. Bu yüzden karar anlamla değil, boşluktan sonra gelen kısımla verilir.\n- **E** = Evet, ana fiil var → bağlaç\n- **H** = Hayır, ana fiil yok → edat\n- **GZ** = iki ayrı cümle, noktalama ipucu → geçiş zarfı",
+  sence:{soru:"E harfi 'edat' demek mi?",cevap:"Hayır. E = Evet (ana fiil var) → bağlaç. Edat için H yazılır."},
+  tablo:{cols:["Boşluktan sonra ne var?","Etiket","Ne gelir?"],rows:[["Özne + çekimli fiil (tam cümle)","E","Bağlaç"],["İsim / V-ing / the fact that / that'li ya da V3'lü isim öbeği","H","Edat"],["; ___ ,  ya da  . ___ ,  (iki ayrı cümle)","GZ","Geçiş zarfı"]]},
+  kutular:[{tur:"kural",metin:"İki aşama: önce şıklara bakmadan etiketi yaz, sonra şık seç. Sette de, denemede de yaz."},{tur:"tuzak",metin:"Şıkların beşi de aynı anlamı (ör. zıtlık) verebilir. O zaman tek ayırıcı yapıdır."}],
+  ornekler:[
+   {q:"---- the bridge had been closed for repairs, drivers had to use the old road.",o:["Despite","Because of","Since","Owing to","In spite of"],a:2,neden:"'had been closed' edilgen ama çekimli bir fiil → E → bağlaç. Anlam sebep: Since.",celdiriciler:["Edat; cümle almaz.","Edat; cümle almaz.","","Edat; cümle almaz.","Edat; cümle almaz."]},
+   {q:"---- its limited budget, the museum managed to organise three major exhibitions.",o:["Although","Even though","While","Despite","Whereas"],a:3,neden:"'its limited budget' bir isim öbeği, fiil yok → H → edat: Despite.",celdiriciler:["Bağlaç; cümle ister.","Bağlaç; cümle ister.","Bağlaç; cümle ister.","","Bağlaç; cümle ister."]}],
+  ornek_soru:{q:"The first trial produced promising results; ----, the second one failed to confirm them.",o:["although","despite","however","whereas","because"],a:2,cevap:"'; ___ ,' kalıbı → GZ → geçiş zarfı. Yön zıt: however."}},
+ {baslik:"Ana fiili bulmanın üç testi",anlatim:"Zor sorularda boşluktan sonra **fiil gibi görünen** bir kelime olur ama o ana fiil değildir.\n- **Parantez testi:** that'li ya da V3'lü kısmı paranteze al. Kalan kısımda ana fiil var mı?\n- **Türkçe ek testi:** kısım '-an / -en / -ilen / -dığı' ile çevrilebiliyorsa isim öbeğidir → H.\n- **Nokta testi:** kısmı büyük harfle başlat, sonuna nokta koy. Tam cümle mi?",
+  sence:{soru:"'the fog that covered the valley' içinde 'covered' var. Neden H?",cevap:"covered 'that'e ait; sisi niteliyor. Parantezi çıkarınca geriye yalnız 'the fog' kalır, ana fiil yok."},
+  tablo:{cols:["Yapı","Türkçesi","Örnek","Ana fiil sayılır mı?"],rows:[["isim + that + fiil","-an / -en","the snow that blocked the roads","Hayır"],["isim + that + özne + fiil","-dığı","the report that the board published","Hayır"],["the fact that + cümle","-dığı gerçeği","the fact that he was tired","Hayır"],["isim + V3","-ilen / -miş","the rules introduced last year","Hayır"],["fiil / sıfat + that","-dığını","They said that… · It is clear that…","İçindeki fiil yan cümlenin"]]},
+  tatbikat:{cols:["Boşluktan sonra gelen kısım (virgüle kadar)","Ana fiil?","Ne gelir?"],rows:[["… the road had been closed for repairs","E (edilgen: had been + V3)","Bağlaç: although"],["… the fact that the funding had not been approved","H: the fact that… bütünüyle isim","Edat: due to"],["… the heat warnings issued by the authorities","H: issued uyarıları niteliyor","Edat: in view of"],["… the factory (that polluted the river) was closed","E: parantezden sonra ana fiil var","Bağlaç: since"],["… the region receives very little rainfall","E: -s de çekimli fiildir","Bağlaç: since"],["… what the experts had predicted","H: isim cümleciği","Edat: contrary to"],["… being tired · … reducing costs","H (V-ing)","Edat: despite · in addition to"]]},
+  kutular:[{tur:"kural",metin:"**that'i görünce durma, virgüle kadar oku.** İsim öbeğinden sonra asıl ana fiil gelebilir."}],
+  ornekler:[
+   {q:"---- the warnings issued by the health ministry, many people continued to swim in the lake.",o:["Although","Despite","Even though","Whereas","Because"],a:1,neden:"Parantez: the warnings (issued by the health ministry). issued uyarıları niteliyor, ana fiil yok → H → edat. Anlam zıtlık: Despite.",celdiriciler:["Bağlaç; cümle ister.","","Bağlaç; cümle ister.","Bağlaç; cümle ister.","Bağlaç; cümle ister."]},
+   {q:"---- the proposal that the committee submitted contained several errors, it was approved without changes.",o:["Despite","In spite of","Although","Due to","Because of"],a:2,neden:"Parantez: the proposal (that the committee submitted) **contained** … Parantezden sonra ana fiil var → E → bağlaç: Although.",celdiriciler:["Edat; 'contained' ana fiilini gözden kaçırırsan seçilir.","Edat.","","Edat.","Edat."]}],
+  ornek_soru:{q:"---- the fog that covered the valley, all morning flights were cancelled.",o:["Because","Since","As","Owing to","Although"],a:3,cevap:"covered 'that'e ait → H → edat: Owing to."}},
+ {baslik:"Çekimli mi, çekimsiz mi?",anlatim:"Ana fiil olabilmesi için fiilin **çekimli** olması gerekir. V-ing, to + V1 ve isimden hemen sonra gelen V3 çekimsizdir. Buna karşılık edilgen, -s'li geniş zaman ve **modal + V1** çekimlidir.",
+  sence:{soru:"'this may be difficult' kısmında ana fiil var mı?",cevap:"Var: modal + V1 (may be) çekimlidir → E → bağlaç."},
+  tablo:{cols:["Çekimli (ana fiil olabilir)","Çekimsiz (ana fiil olamaz)"],rows:[["receives · received (özneden sonra) · is receiving","receiving (V-ing)"],["has received · had received · will receive","received (isimden sonra: the aid received by…)"],["can / must / may receive","to receive"],["is received · was received · has been received","having received"]]},
+  kutular:[{tur:"tuzak",metin:"**Despite this, …** kalıbını ezberleyip ilk kelimeye göre karar verme: 'this may be difficult' bir cümledir, başına Although gelir."},{tur:"puf",metin:"Etiket doğruysa şıkların türü de uymalı: H yazdıysan Since / Although seçemezsin (çapraz kontrol)."}],
+  ornekler:[
+   {q:"---- this may be difficult at first, most learners get used to the system within a week.",o:["Despite","Although","Because of","In spite of","Owing to"],a:1,neden:"may be = modal + V1, çekimli → E → bağlaç. Anlam zıtlık: Although.",celdiriciler:["Edat; 'Despite this,' kalıbıyla karıştırılır ama burada arkası cümle.","","Edat.","Edat.","Edat."]}],
+  ornek_soru:{q:"---- the fact that the funding had not been approved, the team started the project.",o:["Although","Despite","Because","Whereas","Even though"],a:1,cevap:"the fact that … bütünüyle isim öbeği → H → edat: Despite."}}],
+ tuzaklar:["Boşluğun arkasına bakmadan, sadece anlamdan seçmek.","the fact that + cümle: içindeki fiil sayılmaz, bütünü isim öbeğidir.","İsimden hemen sonra gelen V3 (the rules introduced…) ana fiil değildir.","Edilgen (was closed), -s'li fiil (receives) ve modal + V1 (may be) çekimlidir.","Hızlı çözülen son sorularda etiketi yazmadan geçmek."],
+ hatirlanacaklar:["Şıklara bakmadan önce virgüle kadar oku ve E / H / GZ yaz.","E → bağlaç, H → edat. Anlam ikinci adım.","be + V3, -s'li fiil ve modal + V1 çekimlidir.","the fact that…, isim + that + fiil, isim + V3 fiil sayılmaz → parantez testi.","that'i görünce durma: parantezden sonra ana fiil gelebilir."]},
+
+tk:{mantik:"Kelime sorusunda anlamdan önce iki şeye bak:\n- **1. Nesne var mı?** Boşluktan sonra nesne varsa geçişli, yoksa geçişsiz fiil gerekir.\n- **2. Edilgen mi?** Geçişsiz fiiller (occur, arise, emerge, happen) edilgen olmaz.\n- **3. Çift mi?** Şıklarda birbirine benzeyen iki kelime varsa (affect / effect) türüne ve anlamına ayrı ayrı bak.",
+ terimler:[{terim:"Geçişli fiil",tanim:"Nesne alan fiil.",ornek:"raise taxes · lay the table"},{terim:"Geçişsiz fiil",tanim:"Nesne almayan, bu yüzden edilgen yapılamayan fiil.",ornek:"Prices rise. · Problems arise."}],
+ kontrol:["Boşluğa önce kendi Türkçe kelimeni koy.","Boşluktan sonra nesne var mı?","be + ___ ise: geçişsiz fiil elenir.","Benzer iki şık varsa tür (isim / fiil / sıfat) kontrolü yap."],
+ parts:[
+ {baslik:"Geçişli / geçişsiz fiiller",anlatim:"Bazı fiil çiftleri aynı anlam alanındadır ama biri nesne alır, diğeri almaz. Sınav bu farkı kelime sorusu gibi sorar.",
+  sence:{soru:"'The accident was occurred at night.' neden yanlış?",cevap:"occur geçişsizdir; nesnesi olmadığı için edilgen yapılamaz: The accident occurred at night."},
+  tablo:{cols:["Geçişsiz (nesne yok, edilgen olmaz)","Geçişli (nesne alır)"],rows:[["rise – rose – risen (yükselmek)","raise – raised – raised (yükseltmek)"],["lie – lay – lain (uzanmak, bulunmak)","lay – laid – laid (koymak, sermek)"],["arise – arose – arisen (ortaya çıkmak)","arouse – aroused (uyandırmak)"],["occur · happen · emerge · exist · consist of","cause · hinder · alleviate · exacerbate"]]},
+  tatbikat:{cols:["Cümle","Hangisi?","Neden"],rows:[["Prices have ---- sharply this year.","risen","Nesne yok → geçişsiz"],["The bank has ---- interest rates.","raised","Nesne var: interest rates"],["A dispute ---- between the two sides.","arose","Nesne yok; edilgen olmaz"],["The speech ---- great interest.","aroused","Nesne var: great interest"],["The village ---- at the foot of the mountain.","lies","Bulunmak, nesne yok"]]},
+  kutular:[{tur:"tuzak",metin:"Şıklarda 'was occurred', 'were emerged', 'is consisted of' gibi edilgen görünen geçişsiz fiiller her zaman yanlıştır."}],
+  ornekler:[
+   {q:"The government plans to ---- taxes on luxury goods next year.",o:["rise","arise","raise","emerge","occur"],a:2,neden:"Boşluktan sonra nesne var (taxes) → geçişli fiil: raise.",celdiriciler:["Geçişsiz; nesne almaz.","Geçişsiz.","","Geçişsiz.","Geçişsiz."]},
+   {q:"Serious problems ---- when the two companies merged.",o:["raised","were arisen","arose","were occurred","laid"],a:2,neden:"Nesne yok → geçişsiz fiil, etken: arose.",celdiriciler:["Geçişli; nesnesi yok.","Geçişsiz fiil edilgen olmaz.","","Geçişsiz fiil edilgen olmaz.","Geçişli; nesnesi yok."]}],
+  ornek_soru:{q:"Heavy rain has seriously ---- the search for the missing climbers.",o:["persisted","emerged","hindered","prevailed","arisen"],a:2,cevap:"Nesne var (the search) → geçişli tek fiil: hindered. Diğerleri geçişsiz."}},
+ {baslik:"Karıştırılan çiftler",anlatim:"Yazılışı benzeyen kelimelerde önce **türe**, sonra anlama bak. Çoğu soruda yer → tür kuralı tek başına cevabı verir.",
+  sence:{soru:"'The new law will effect small businesses.' neden yanlış?",cevap:"effect isimdir (etki); will'den sonra fiil gerekir: affect (etkilemek)."},
+  tablo:{cols:["Kelime","Tür ve anlam","Karıştırıldığı kelime"],rows:[["affect","fiil: etkilemek","effect (isim: etki)"],["adopt","benimsemek, kabul etmek","adapt (uyum sağlamak, uyarlamak)"],["economic","ekonomiyle ilgili","economical (tutumlu, hesaplı)"],["historic","tarihî öneme sahip","historical (tarihle ilgili)"],["sensible","mantıklı, makul","sensitive (hassas, duyarlı)"],["considerable","hatırı sayılır, önemli","considerate (düşünceli)"],["alternate","dönüşümlü, sırayla","alternative (seçenek, alternatif)"],["principal","başlıca; müdür","principle (ilke)"]]},
+  kutular:[{tur:"puf",metin:"Emin değilsen kelimeyi cümleye Türkçe karşılığıyla koy: 'hesaplı araba' mı, 'ekonomiyle ilgili araba' mı?"}],
+  ornekler:[
+   {q:"The new law will ---- thousands of small businesses across the country.",o:["effect","affect","effective","affection","effectively"],a:1,neden:"will + ___ + nesne → fiil gerekir: affect (etkilemek).",celdiriciler:["İsim: etki.","","Sıfat.","İsim: sevgi.","Zarf."]},
+   {q:"Small cars are usually more ---- than large ones because they use less fuel.",o:["economic","economy","economical","economics","economically"],a:2,neden:"more + ___ → sıfat; anlam 'hesaplı, tutumlu': economical.",celdiriciler:["Sıfat ama 'ekonomiyle ilgili' demek.","İsim.","","İsim: iktisat.","Zarf."]}],
+  ornek_soru:{q:"People with ---- skin should avoid direct sunlight in the middle of the day.",o:["sensible","sensitive","sensational","senseless","sensory"],a:1,cevap:"Hassas cilt → sensitive. sensible = mantıklı."}}],
+ tuzaklar:["Geçişsiz fiili edilgen yapmak: was occurred, were emerged.","rise / raise ve lie / lay: nesne var mı diye bakmadan seçmek.","affect (fiil) / effect (isim) karışıklığı.","economic / economical, sensible / sensitive: yazılışa göre seçmek.","Boşluğa kendi Türkçe kelimeni koymadan şıklara bakmak."],
+ hatirlanacaklar:["Önce nesne var mı? Varsa geçişli, yoksa geçişsiz fiil.","occur, arise, emerge, happen, rise, lie edilgen olmaz.","raise + nesne · rise nesnesiz. lay + nesne · lie nesnesiz.","affect fiil, effect isim.","Benzer iki şık varsa önce türe, sonra anlama bak."]},
+
+tc:{mantik:"Dilbilgisi boşluklarının çoğu bilgi eksiğinden değil, **kontrol** eksiğinden kaçar. Her boşlukta 10 saniye:\n- **1. E/H:** bağlaç mı edat mı? Virgüle kadar fiil var mı?\n- **2. Tam mı eksik mi?** who / which / where / whose için boşluktan sonrası.\n- **3. Çapa:** tense için ipucu → tense.\n- **4. Kalıp:** edat ya da fiil kalıbı (object to + V-ing, depend on).",
+ terimler:[{terim:"Kontrol turu",tanim:"Deneme bitmeden önce, emin olarak işaretlenen dilbilgisi sorularına 10 saniyelik kartla yeniden bakmak.",ornek:"İlk 26 soruda etiket yazılmamış olanları kontrol et."}],
+ kontrol:["Hangi soru tipi? (E/H · T/E · çapa · kelime türü · kalıp)","Etiketi şıklara bakmadan yaz.","Şık etiketle uyuşuyor mu? (çapraz kontrol)","Soru başına en az ~75 sn."],
+ parts:[
+ {baslik:"Dört soru, on saniye",anlatim:"Boşluğun tipine göre tek bir kontrol yeter. Kartın amacı bildiğin kuralı **her seferinde** uygulatmak.",
+  sence:{soru:"Emin olarak işaretlediğin bir soruyu neden yeniden kontrol edesin?",cevap:"Çünkü hızlı çözülen sorulardaki yanlışların çoğu emin olunan sorulardır: bilgi var, kontrol yok."},
+  tablo:{cols:["Boşluğun tipi","Kontrol","Etiket"],rows:[["Bağlaç / edat","Virgüle kadar ana fiil var mı?","E / H / GZ"],["who / which / where / whose","Boşluktan sonrası tam mı eksik mi?","T / E / İyelik"],["Tense","İpucunu bul","çapa → tense"],["Devrik","Normal cümleyi yaz, soru yap","normal cümle"],["Kelime türü","Yer → tür","İ / S / Z / F"],["Edat / fiil kalıbı","Zarfı atla, fiile dön","kalıp"]]},
+  kutular:[{tur:"kural",metin:"Etiket yazmadan şık seçilmez. Denemede de."}],
+  ornekler:[
+   {q:"The village ---- we stayed last summer has no mobile phone coverage.",o:["which","that","where","whose","who"],a:2,neden:"Boşluktan sonrası tam (we stayed, eksik öğe yok) → T → where.",celdiriciler:["Eksik cümle ister; 'in which' olsaydı olurdu.","Eksik cümle ister.","","İyelik yok.","İnsan için."]},
+   {q:"By the end of this year, the company ---- more than fifty new stores.",o:["opens","opened","has opened","will have opened","had opened"],a:3,neden:"Çapa: by + gelecek → will have V3.",celdiriciler:["Çapayla uyuşmaz.","Geçmiş.","'by + gelecek' ile olmaz.","","Geçmişin geçmişi."]}],
+  ornek_soru:{q:"Hardly ---- the building when the alarm went off.",o:["they had left","had they left","they left","did they leave","have they left"],a:1,cevap:"Normal cümle: they had hardly left → soru: had they left → devrik."}},
+ {baslik:"Kalıp ve tür kontrolü",anlatim:"Son iki kontrol en hızlı kazanılan puanlardır: kalıp ezberdir, tür ise boşluğun **yerine** bakarak bulunur.",
+  sence:{soru:"'object to approve' neden yanlış?",cevap:"object to'daki to edattır; arkasından V-ing gelir: object to approving."},
+  tablo:null,
+  tatbikat:{cols:["Boşluk","Kontrol","Cevap"],rows:[["look forward to ---- (meet)","to edat → V-ing","meeting"],["highly ---- (effect)","highly + sıfat","effective"],["depend heavily ----","zarfı atla: depend on","on"],["the ---- of the plan (approve)","the ___ of → isim","approval"],["be used to ---- (work)","be var → V-ing","working"]]},
+  kutular:[{tur:"puf",metin:"Zarf araya girince kalıp kaybolmaz: attribute **largely** to, depend **heavily** on."}],
+  ornekler:[
+   {q:"The committee objected ---- the budget without further discussion.",o:["to approve","approving","to approving","approve","approved"],a:2,neden:"object to + V-ing: to edattır.",celdiriciler:["to burada mastar eki değil.","to eksik.","","Çekimsiz, kalıba uymaz.","Kalıba uymaz."]},
+   {q:"The results of the survey proved highly ---- for local planners.",o:["use","usefully","usefulness","useful","used"],a:3,neden:"prove + highly + ___ → sıfat: useful.",celdiriciler:["İsim / fiil.","Zarf.","İsim.","","V3; anlam uymaz."]}],
+  ornek_soru:{q:"The decline in sales has been attributed mainly ---- the rise in online shopping.",o:["for","with","on","to","from"],a:3,cevap:"Zarfı atla: attribute … to."}}],
+ tuzaklar:["Emin olduğun soruda etiketi yazmadan geçmek.","Hızlanan son bölümde kontrolü bırakmak.","Etiket doğru, şık yanlış: çapraz kontrol yapmamak.","Kalıbı araya giren zarf yüzünden tanımamak.","Kontrol turuna süre bırakmamak."],
+ hatirlanacaklar:["Her boşlukta 10 saniye: soru tipi → etiket → şık.","E/H → tam mı eksik mi? → çapa → kalıp.","Etiket ile şıkkın türü uyuşmalı.","Soru başına en az ~75 sn; hız hataya dönüşür.","Deneme sonunda emin olduğun dilbilgisi sorularına kontrol turu at."]},
+};
+
+// Cep kartı: bütün kurallar tek bakışta. Defter PDF'inde ve Defter › Trickler sekmesinde gösterilir.
+
+const POCKET=[
+  {
+    t: "1 · YAPI → ANLAM → ZAMAN",
+    items: [
+      "Şıklara bakma. Boşluktan virgüle kadar oku, **E / H / GZ** yaz.",
+      "**E** (ana fiil var) → bağlaç · **H** → edat · `; ___ ,` → geçiş zarfı.",
+      "**Parantez testi:** that'li / V3'lü kısmı paranteze al; kalanda ana fiil var mı? **that'i görünce durma.**",
+      "be + V3, -s'li fiil ve **modal + V1** çekimlidir. the fact that…, isim + that + fiil, isim + V3, V-ing değildir.",
+    ],
+  },
+  {
+    t: "2 · Bağlaç ↔ edat",
+    table: {
+      cols: ["", "Bağlaç (+ cümle)", "Edat (+ isim / V-ing)"],
+      rows: [
+        ["Zıtlık", "although, even though, while, whereas", "despite, in spite of, notwithstanding"],
+        ["Sebep", "because, since, as, given that", "because of, due to, owing to, on account of, in view of"],
+        ["Amaç", "so that, in order that", "in order to / so as to + V1 · with a view to + V-ing"],
+        ["Koşul", "if, unless, provided that, in case", "but for, without, in case of, in the event of"],
+        ["Zaman", "while, once, until, by the time", "during, prior to, following, upon + V-ing"],
+        ["Ekleme", "not only … but also", "in addition to, besides, as well as + V-ing"],
+      ],
+    },
+  },
+  {
+    t: "3 · Geçiş zarfları (+/− koy)",
+    items: [
+      "`; ___ ,` ya da `. ___ ,` kalıbı geçiş zarfı ister.",
+      "Yön dönüyor: however, nevertheless · aynı yön: moreover, furthermore · sonuç: therefore, thus, consequently · aksi: otherwise · red: on the contrary.",
+    ],
+  },
+  {
+    t: "4 · Koşul ve zaman",
+    table: {
+      cols: ["", "Yan cümle", "Ana cümle"],
+      rows: [
+        ["Tip 1 · when / until / once", "present (will yok)", "will + V1"],
+        ["Tip 2", "V2 / were", "would + V1"],
+        ["Tip 3", "had V3", "would have V3"],
+        ["by the time", "past / present", "had V3 / will have V3"],
+        ["since", "past", "present perfect"],
+      ],
+    },
+    foot: "**Devrik koşul:** Should + özne + V1 · Were it not for · Had + özne + V3",
+  },
+  {
+    t: "5 · Devrik",
+    items: [
+      "Başta Never, Rarely, Seldom, Hardly…when, No sooner…than, Not only, Little, On no account → **hemen arkası** devrik.",
+      "Only after / when / by + X, Not until + X → **ana cümle** devrik (X düz).",
+      "**Düz cümleyi yaz → soru yap.** be → be · have V3 → have · modal → modal · yoksa do / does / did + V1.",
+      "Devrik edilgen: **normal cümleyi yaz** → V3 + nesne yok → be. been yoksa have / had seçilmez.",
+      "Devrik değil: It was not until … that · Only + özne.",
+    ],
+  },
+  {
+    t: "6 · Anlam tuzakları",
+    warn: true,
+    items: [
+      "**unless** = if not · unless + not çift olumsuz olur.",
+      "**in case** = önlem · **only if** = ancak · **even if** varsayım / **even though** gerçek.",
+      "**while** = -irken / oysa · until = süre · by the time = çoktan.",
+      "so + sıfat · such (a) + sıfat + isim · thereby + V-ing · in addition ≠ in addition to + V-ing.",
+    ],
+  },
+  {
+    t: "7 · Edat kalıpları",
+    items: [
+      "**to:** attribute, contribute, give rise, subject, prone, object (+ V-ing), accustomed",
+      "**from:** stem, result (sebep), refrain (+ V-ing), derive · **in:** result (sonuç), increase in",
+      "**on:** depend, rely, focus · **with:** comply, cope, in accordance",
+      "**of:** consist, regardless, in the wake · **for:** account, responsible",
+      "Zarftan sonra boşluk → **zarfı atla, fiile dön** (attribute largely to).",
+      "**İstisna:** aware / devoid / independent **of** · eligible **for** · vulnerable **to** · prevent sb **from** + V-ing",
+    ],
+  },
+  {
+    t: "8 · Kelime türetme: yer → tür (İ/S/Z/F yaz)",
+    items: [
+      "the / a / 's + (sıfat) + ___ + of → **isim**: -tion, -ment, -ity, -ance",
+      "highly + ___ · prove / remain / find it + (zarf) + ___ → **sıfat**",
+      "___ + sıfat · can ___ + fiil → **zarf** (-ly) · to / modal + ___ → **fiil**",
+      "Önce sol, sonra sağ, sonra: **cümlede fiil zaten var mı?**",
+    ],
+  },
+  {
+    t: "9 · Tense: önce çapa (ipucu → tense)",
+    items: [
+      "since / so far / over the past → **has V3** · ago / in 1998 → **V2**",
+      "by + gelecek → **will have V3** · by the time + past → **had V3**",
+      "while → **was / were V-ing** · This is the first time + **has V3**",
+      "said / claimed (past) + that → **would** · nesne yok ve iş özneye yapılıyor → **edilgen**.",
+    ],
+  },
+  {
+    t: "10 · 10 saniyelik kontrol",
+    warn: true,
+    items: [
+      "Hangi soru tipi? (E/H · çapa · devrik · T/E · kelime türü) → **etiketi yaz** → sonra şık.",
+      "Soru başına en az ~75 sn. Hızlanınca bilinen kural kaçıyor.",
+      "Okumada **kanıt yoksa cevap yok**: parçadan 4–6 kelimelik satırı göster.",
+      "Odak dağıldıysa 30 sn reset: kalemi bırak, 3 nefes, soru kökünü yeniden oku.",
+    ],
+  },
+];
+
 /*CONTENT-END*/
 
 /* ================= Helpers ================= */
@@ -1819,7 +2013,7 @@ const ICON={
 };
 const TABS=[["bugun","Bugün"],["plan","Plan"],["defter","Defter"],["kelimeler","Kelimeler"],["deneme","Deneme"],["ilerleme","İlerleme"]];
 /* ================= Built-in content: lessons + question bank ================= */
-const LESSONS=Object.assign({},typeof LESSONS1!=="undefined"?LESSONS1:{},typeof LESSONS2!=="undefined"?LESSONS2:{});
+const LESSONS=Object.assign({},typeof LESSONS1!=="undefined"?LESSONS1:{},typeof LESSONS2!=="undefined"?LESSONS2:{},typeof LESSONS4!=="undefined"?LESSONS4:{});
 const qhash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "b"+(h>>>0).toString(36)};
 const BANK_ALL=(()=>{const all=[...(typeof BANK1!=="undefined"?BANK1:[]),...(typeof BANK2!=="undefined"?BANK2:[]),...(typeof SETS1!=="undefined"?SETS1:[]),...(typeof SETS2!=="undefined"?SETS2:[]),...(typeof SETS3!=="undefined"?SETS3:[]),...(typeof SETS4!=="undefined"?SETS4:[]),...(typeof SETS5!=="undefined"?SETS5:[]),...(typeof SETS6!=="undefined"?SETS6:[]),...(typeof SETS7!=="undefined"?SETS7:[]),...(typeof SETS8!=="undefined"?SETS8:[]),...(typeof SETS9!=="undefined"?SETS9:[]),...(typeof SETS10!=="undefined"?SETS10:[]),...(typeof SETS11!=="undefined"?SETS11:[]),...(typeof SETS12!=="undefined"?SETS12:[]),...(typeof SETS13!=="undefined"?SETS13:[])];const gp={};all.forEach(x=>{if(x.g&&x.p)gp[x.g]=x.p});
   return all.map(x=>({bid:qhash((x.g?"g"+x.g:"")+x.q),fam:x.f,sec:x.s,g:x.g||null,p:x.p||(x.g?gp[x.g]:"")||"",q:x.q,o:x.o,a:x.a,lab:x.l||"",hint:x.h||"",x:x.x||"",d:x.d||[],tip:x.t||""}))})();
@@ -1853,7 +2047,8 @@ function normalize(s){const d=defaultState();if(!s||s.v!==2)return d;s=Object.as
   for(const k of ["attempts","mistakes","vocab","sessions","decisions","mocks","skips","todos"]) if(!Array.isArray(s[k])) s[k]=[];
   for(const k of ["fams","lessonFor","seen"]) if(!s[k]||typeof s[k]!=="object") s[k]={};
   s.profile=Object.assign(defaultProfile(),s.profile||{});
-  if(!Array.isArray(s.topics)||s.topics.length!==CURRICULUM.length) s.topics=CURRICULUM.map((c,i)=>{const o=(s.topics||[]).find(t=>t.id===c.id);return o||{id:c.id,status:i===1?"aktif":"bekliyor"}});
+  if(!Array.isArray(s.topics)||s.topics.length!==CURRICULUM.length) s.topics=CURRICULUM.map((c,i)=>{const o=(s.topics||[]).find(t=>t.id===c.id);return o||{id:c.id,status:"bekliyor"}});
+  if(!s.topics.some(t=>t.status==="aktif")){const n=s.topics.find((t,i)=>i>0&&t.status==="bekliyor");if(n)n.status="aktif"}
   return s}
 let S,NOTES=[],IMPORT=null;
 try{S=normalize(JSON.parse(localStorage.getItem(LK)))}catch{S=defaultState()}
@@ -2118,13 +2313,13 @@ function vDefter(){const tabs=[["yanlis","Yanlış defteri"],["notlar","Konu not
     else if(UI.noteOpen){const n=NOTES.find(x=>x.id===UI.noteOpen);if(n)body=`<div class="row"><button class="btn sm" data-act="noteback">‹ Notlar</button></div><div class="card"><div class="label">${fmtDate(dayOf(n.t))}</div><h2 style="margin:4px 0 14px">${esc(n.title)}</h2>${lessonHTML(n.data,n.fams||[],"all")}</div>`}
     if(!body)body=`<div class="card"><h3 style="margin-bottom:6px">Konu anlatımları</h3><p class="small muted" style="margin-bottom:6px">Her konunun not almaya uygun anlatımı: adım kutusu, tablolar, çözümlü örnekler ve hatırlanacaklar.</p>${CURRICULUM.filter(c=>LESSONS[c.id]).map(c=>{const st=(S.topics.find(t=>t.id===c.id)||{}).status;return `<div class="item"><div style="min-width:0"><b>${esc(c.t)}</b><div class="small muted">Hafta ${c.w}${st==="aktif"?" · aktif konu":st==="tamam"?" · tamamlandı":""}</div></div><button class="btn sm" data-act="opennote" data-id="L-${c.id}">Aç</button></div>`}).join("")}</div>
     <div class="card"><h3 style="margin-bottom:6px">Claude ile yazılan notlar</h3>${NOTES.length?NOTES.map(n=>`<div class="item"><div style="min-width:0"><b>${esc(n.title)}</b><div class="small muted">${fmtDate(dayOf(n.t))} · ${(n.data.parts||[]).length} part</div></div><button class="btn sm" data-act="opennote" data-id="${n.id}">Aç</button></div>`).join(""):`<div class="empty">Konu anlatımları oturumlarda otomatik olarak buraya kaydedilir.</div>`}</div>`}
-  else if(UI.defter==="trick"){body=`<div class="card"><p class="small muted" style="margin-bottom:10px">Kısa ve hatırlanabilir kurallar. Her biri tekrar eden bir hata türüne karşı.</p><div class="tblwrap"><table class="tbl"><tbody>${TRICKS.map(([a,b])=>`<tr><td style="font-weight:700;white-space:nowrap">${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></div>
+  else if(UI.defter==="trick"){body=`${typeof POCKET!=="undefined"?`<div class="card"><h3 style="margin-bottom:8px">Cep kartı</h3>${POCKET.map(b=>`<div class="box ${b.warn?"tuzak":"kural"}"><div class="bt">${b.warn?"⚠️":"📌"} ${esc(b.t)}</div>${b.items?`<${b.warn?"ul":"ol"}>${b.items.map(t=>`<li>${inl(esc(t))}</li>`).join("")}</${b.warn?"ul":"ol"}>`:""}${b.table?`<div class="ltable"><table><thead><tr>${b.table.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map((c,k)=>`<td${k?"":' style="font-weight:700"'}>${inl(esc(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}${b.foot?`<p class="small">${inl(esc(b.foot))}</p>`:""}</div>`).join("")}</div>`:""}<div class="card"><h3 style="margin-bottom:6px">Kısa kurallar</h3><p class="small muted" style="margin-bottom:10px">Kısa ve hatırlanabilir kurallar. Her biri tekrar eden bir hata türüne karşı.</p><div class="tblwrap"><table class="tbl"><tbody>${TRICKS.map(([a,b])=>`<tr><td style="font-weight:700;white-space:nowrap">${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div></div>
     <div class="card"><h3 style="margin-bottom:8px">Kontrol araçları</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>Hata ailesi</th><th>Kontrol</th></tr></thead><tbody>${Object.values(FAMILIES).map(f=>`<tr><td>${esc(f.n)}</td><td>${esc(f.tool)}</td></tr>`).join("")}</tbody></table></div></div>`}
   else if(UI.defter==="karar"){body=S.decisions.length?S.decisions.slice().reverse().map(d=>`<div class="card"><div class="label" style="margin-bottom:8px">${fmtDate(dayOf(d.t))}${d.src==="cowork"?" · Cowork":""}</div>${decisionHTML(d.d)}</div>`).join(""):`<div class="empty">Her oturumdan sonra yazılan karar notları burada birikir.</div>`}
-  else if(UI.defter==="haftalik"){const ws=addDays(today(),-6);const wm=S.mistakes.filter(m=>dayOf(m.t)>=ws).length,wn=NOTES.filter(n=>dayOf(n.t)>=ws).length,wv=S.vocab.filter(v=>v.day>=ws).length;
-    body=`<div class="card"><h3>Haftalık çalışma defteri</h3><p class="small muted" style="margin:6px 0 12px">Son 7 günün konu anlatımları, çözümlü örnekler, yanlışların, hata tekrar testi, kelimeler ve cep kartı tek bir sayfada. İndirip tarayıcıda açınca yazdırma ile PDF'e çevirebilirsin. Her ${DOW[S.profile.defterDay]} ${S.profile.defterTime}'da hatırlatılır.</p>
+  else if(UI.defter==="haftalik"){const wm=S.mistakes.length,wn=studiedTopics().length,wv=S.vocab.length;
+    body=`<div class="card"><h3>Çalışma defteri</h3><p class="small muted" style="margin:6px 0 12px">Baştan bugüne birikimli: kapak, içindekiler, haftalık gidişat ve alan gelişimi, çalıştığın konuların anlatımları ve çözümlü örnekleri, türüne göre hata analizi, her tuzak için yeni sorularla hata tekrar testi, kelimeler, cep kartı ve açıklamalı cevap anahtarı. İndirip tarayıcıda açınca yazdırma ile PDF'e çevirebilirsin. Her ${DOW[S.profile.defterDay]} ${S.profile.defterTime}'da hatırlatılır.</p>
       <div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>${wn}</b><span>konu</span></div><div class="kpi"><b>${wm}</b><span>yanlış</span></div><div class="kpi"><b>${wv}</b><span>kelime</span></div></div>
-      <button class="btn pri" data-act="defterdl">Haftalık defteri indir</button><div id="dlOut"></div></div>`}
+      <button class="btn pri" data-act="defterdl">Defteri indir</button><div id="dlOut"></div></div>`}
   return `<section class="view"><h2>Defter</h2><div class="subtabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${UI.defter===k}" class="${UI.defter===k?"on":""}" data-act="dtab" data-k="${k}">${l}</button>`).join("")}</div>${body}</section>`}
 function mistakeHTML(m){return `<details class="rev"><summary><span class="dot ${m.un?"skip":"bad"}"></span><span class="small muted mono" style="width:52px">${fmtShort(dayOf(m.t))}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(m.q)}</span>${m.un?'<span class="chip" style="color:var(--warn)">★ emin değildin</span>':""}</summary>
   <div style="padding:10px 0 4px">${m.p?`<div class="passage">${esc(m.p)}</div>`:""}<div class="qtext">${esc(m.q)}</div>
@@ -2215,6 +2410,7 @@ function lessonHTML(d,fams,mode,part){
     return `<div style="margin-top:16px"><div class="part-h"><span class="no">${n+1}</span><h3>${esc(p.baslik||"")}</h3></div>${md(p.anlatim)}
     ${sc?`<div class="box puf"><div class="bt">Sence neden?</div><p>${esc(p.sence.soru)}</p>${mode==="all"?`<p><b>Cevap:</b> ${esc(p.sence.cevap||"")}</p>`:scOpen?`<p class="small">Senin cevabın: <i>${esc(P.sence[n]||"")}</i></p><p><b>✅ ${esc(p.sence.cevap||"")}</b></p>`:`<div class="row"><input class="inp" id="senceIn" placeholder="Kendi cümlenle yaz" style="flex:1;min-width:180px"><button class="btn sm pri" data-act="sence" data-n="${n}">Cevapla</button></div>`}</div>`:""}
     ${p.tablo&&Array.isArray(p.tablo.cols)?`<div class="ltable"><table><thead><tr>${p.tablo.cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${(p.tablo.rows||[]).map(r=>`<tr>${(r||[]).map(c=>`<td>${inl(esc(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}
+    ${p.tatbikat&&Array.isArray(p.tatbikat.cols)?(()=>{const op=mode==="all"||(P.tat&&P.tat[n]);const cols=op?p.tatbikat.cols:[p.tatbikat.cols[0]];return `<div class="label" style="margin-top:10px">Hızlı tatbikat</div><p class="small muted">Önce kendin dene, sonra cevapları aç.</p><div class="ltable"><table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${(p.tatbikat.rows||[]).map(r=>`<tr>${(op?r||[]:[(r||[])[0]]).map(c=>`<td>${inl(esc(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${op?"":`<div class="row"><button class="btn sm" data-act="tatac" data-n="${n}">Cevapları göster</button></div>`}`})():""}
     ${(p.kutular||[]).map(b=>{const t={kural:"📌 Kural",tuzak:"⚠️ Tuzak",puf:"💡 Püf"}[b.tur]||"📌 Not";return `<div class="box ${["kural","tuzak","puf"].includes(b.tur)?b.tur:"kural"}"><div class="bt">${t}</div>${md(b.metin)}</div>`}).join("")}
     ${(p.ornekler||[]).map((e,j)=>`<div class="ex"><div class="label" style="margin-bottom:6px">Çözümlü örnek</div><div class="qtext" style="margin-bottom:8px">${esc(e.q)}</div>${Array.isArray(e.o)?`<div class="opts">${e.o.map((o,k)=>`<div class="opt ${k===+e.a?"right":""}"><span class="bb">${LETTERS[k]}</span><span>${esc(o)}${e.celdiriciler&&e.celdiriciler[k]&&k!==+e.a?`<span class="small muted" style="display:block">${esc(e.celdiriciler[k])}</span>`:""}</span></div>`).join("")}</div>`:""}<div class="expl"><div><b>Çünkü:</b> ${inl(esc(e.neden||""))}</div></div></div>`).join("")}
     ${p.ornek_soru&&p.ornek_soru.q?`<div class="ex"><div class="label" style="margin-bottom:6px">Örnek soru</div><div class="qtext" style="margin-bottom:8px">${esc(p.ornek_soru.q)}</div>${Array.isArray(p.ornek_soru.o)?`<div class="small">${p.ornek_soru.o.map((o,k)=>`${LETTERS[k]}) ${esc(o)}`).join("<br>")}</div>`:""}<details style="margin-top:8px"><summary class="small" style="cursor:pointer;color:var(--guide)">Cevabı göster</summary><div class="expl"><div><b>Cevap ${LETTERS[+p.ornek_soru.a]||""}.</b> ${inl(esc(p.ornek_soru.cevap||""))}</div></div></details></div>`:""}
@@ -2540,6 +2736,7 @@ const ACT={
   fmt:d=>{S.profile.format=d.v;save();drawSession()},
   snext:()=>nextPhase(),
   vsave:()=>{const seen=new Set(S.vocab.map(v=>v.w.toLowerCase()));P.vocabNew.forEach(v=>{if(!seen.has(v.w.toLowerCase()))S.vocab.push(v)});save();nextPhase()},
+  tatac:d=>{P.tat=P.tat||{};P.tat[+d.n]=true;drawSession()},
   sence:d=>{P.sence=P.sence||{};P.sence[+d.n]=($("#senceIn").value||"").trim()||"(boş)";drawSession()},
   lnext:()=>{P.lessonPart++;drawSession();scrollTop()},lprev:()=>{P.lessonPart--;drawSession();scrollTop()},
   lretry:()=>{P.lessonErr=null;genLesson(P.topic,P.ctl.signal).then(async d=>{const n={id:uid(),t:Date.now(),title:P.topic.t,topic:P.topic.id,fams:P.topic.f,data:d};P.lesson=n;S.lessonFor[P.topic.id]=n.id;save();await putNote(n);drawSession()}).catch(e=>{P.lessonErr=e;drawSession()});drawSession()},
@@ -2675,22 +2872,106 @@ async function exportICS(){const p=S.profile;const stamp=new Date().toISOString(
     ...ev("defter","YDS haftalık defter",p.defterTime,20,`FREQ=WEEKLY;BYDAY=${["SU","MO","TU","WE","TH","FR","SA"][p.defterDay]}`),
     "BEGIN:VEVENT","UID:sinav@optik-yds",`DTSTAMP:${stamp}`,"SUMMARY:2026-YDS/2 sınavı",`DTSTART;VALUE=DATE:${p.examDate.replace(/-/g,"")}`,`DTEND;VALUE=DATE:${addDays(p.examDate,1).replace(/-/g,"")}`,"END:VEVENT","END:VCALENDAR"];
   if(await saveFile(`optik-yds-hatirlaticilar.ics`,lines.join("\r\n"),"text/calendar","#icsOut"))toast("Takvim dosyası hazır. Telefonunda açıp takvimine ekle.")}
-async function exportDefter(){const ws=addDays(today(),-6);const notes=NOTES.filter(n=>dayOf(n.t)>=ws);const ms=S.mistakes.filter(m=>dayOf(m.t)>=ws);const vs=S.vocab.filter(v=>v.day>=ws);
-  const e=esc;const L=LETTERS;
-  const css=`body{font-family:Inter,Segoe UI,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#1C2333;line-height:1.55}h1,h2,h3{font-family:Georgia,serif}h2{border-bottom:2px solid #C8325A;padding-bottom:4px;margin-top:36px;page-break-before:always}h2.first{page-break-before:auto}.box{border-radius:8px;padding:8px 12px;margin:8px 0}.kural{background:#E6EBFB}.tuzak{background:#FBE3E0}.puf{background:#FDF5D3}.hatirla{background:#DFF3E8}.senin{background:#FBE6EC}table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border:1px solid #ccc;padding:5px 7px;font-size:13px;text-align:left;vertical-align:top}.q{margin:10px 0;padding:8px 0;border-bottom:1px dashed #ccc}.key{font-size:12px;color:#555}`;
-  const lessonText=n=>{const d=n.data;return `<h3>${e(n.title)}</h3>${d.mantik?`<div class="box kural"><b>Kural kartı</b>${md(d.mantik)}</div>`:""}${(d.parts||[]).map((p,i)=>`<h4>${i+1}. ${e(p.baslik||"")}</h4>${md(p.anlatim)}${p.tablo&&p.tablo.cols?`<table><tr>${p.tablo.cols.map(c=>`<th>${e(c)}</th>`).join("")}</tr>${(p.tablo.rows||[]).map(r=>`<tr>${(r||[]).map(c=>`<td>${e(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${(p.kutular||[]).map(b=>`<div class="box ${e(b.tur)}">${md(b.metin)}</div>`).join("")}${(p.ornekler||[]).map(x=>`<div class="q"><b>Örnek:</b> ${e(x.q)}<br>${(x.o||[]).map((o,k)=>`${L[k]}) ${e(o)}`).join(" · ")}<br><b>Cevap ${L[+x.a]}:</b> ${e(x.neden||"")}</div>`).join("")}`).join("")}${(d.tuzaklar||[]).length?`<div class="box tuzak"><b>Tuzaklar</b><ul>${d.tuzaklar.map(t=>`<li>${e(t)}</li>`).join("")}</ul></div>`:""}${(d.hatirlanacaklar||[]).length?`<div class="box hatirla"><b>Hatırlanacaklar</b><ol>${d.hatirlanacaklar.map(t=>`<li>${e(t)}</li>`).join("")}</ol></div>`:""}`};
-  const html=`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>YDS Çalışma Defteri ${fmtShort(ws)} – ${fmtShort(today())}</title><style>${css}</style></head><body>
-<h1>YDS Çalışma Defteri</h1><p>${fmtDate(ws)} – ${fmtDate(today())} · sınava ${diffDays(today(),S.profile.examDate)} gün · ${notes.length} konu · ${ms.length} hata · ${vs.length} kelime</p>
-<h2 class="first">İlerleme</h2><table><tr><th>Tarih</th><th>Tür</th><th>İlk deneme</th><th>Sonunda</th><th>sn/soru</th></tr>${S.sessions.filter(s=>s.date>=ws).map(s=>`<tr><td>${s.date}</td><td>${e(s.kind)}</td><td>${s.c}/${s.n}</td><td>${s.cf??"-"}/${s.n}</td><td>${s.spq??"-"}</td></tr>`).join("")}</table>
-<table><tr><th>Hata ailesi</th><th>Durum</th><th>Yanlış</th><th>Kontrol</th></tr>${Object.entries(S.fams).filter(([k])=>FAMILIES[k]).map(([k,f])=>`<tr><td>${e(FAMILIES[k].n)}</td><td>${LIGHT[f.light].l}</td><td>${f.wrong}</td><td>${e(FAMILIES[k].tool)}</td></tr>`).join("")}</table>
-<h2>Konu anlatımları</h2>${notes.map(lessonText).join("")||"<p>Bu hafta yeni konu yok.</p>"}
-<h2>Senin hataların</h2>${ms.map((m,i)=>`<div class="q"><b>${i+1}.</b> [${e(FAMILIES[m.fam].n)}] ${m.p?`<i>${e(m.p.slice(0,300))}…</i><br>`:""}${e(m.q)}<br>${m.o.map((o,k)=>`${L[k]}) ${e(o)}`).join(" · ")}<br>Senin cevabın: ${m.ua!=null?L[m.ua]:"boş"} ❌ · Doğrusu: ${L[m.a]} ✅<br>Neden: ${e(m.x)}${m.tip?`<br>💡 ${e(m.tip)}`:""}${m.diag?`<br>Teşhisin: ${e(m.diag)}`:""}</div>`).join("")||"<p>Bu hafta hata yok.</p>"}
-<h2>Hata tekrar testi</h2><p>Bu hafta kaçırdığın soruların aynısı; cevaplar en sondaki anahtarda.</p>${ms.map((m,i)=>`<div class="q"><b>${i+1}.</b> ${e(m.q)}<br>${m.o.map((o,k)=>`${L[k]}) ${e(o)}`).join(" · ")}</div>`).join("")}
-<h2>Kelimeler</h2><table><tr><th>Kelime</th><th>Anlam</th><th>Örnek</th></tr>${vs.map(v=>`<tr><td>${v.prep?"🔹 ":""}${e(v.w)}</td><td>${e(v.m)}</td><td>${e(v.ex)}</td></tr>`).join("")}</table>
-<h2>Cep kartı</h2><table>${TRICKS.map(([a,b])=>`<tr><td><b>${e(a)}</b></td><td>${e(b)}</td></tr>`).join("")}</table>
-<h2>Cevap anahtarı</h2><p class="key">${ms.map((m,i)=>`${i+1}-${L[m.a]}`).join(" · ")||"-"}</p>
-</body></html>`;
-  if(await saveFile(`yds-defter-${today()}.html`,html,"text/html","#dlOut"))toast("Defter indirildi. Tarayıcıda açıp yazdır → PDF olarak kaydet.")}
+/* Çalışma defteri: birikimli. Kapak → içindekiler → nerede duruyorsun → konular → hata analizi →
+   hata tekrar testi (her tuzak için YENİ soru) → kelimeler → cep kartı → açıklamalı cevap anahtarı (mobildeki src/lib/defter.ts ile aynı) */
+const DEFTER_CSS=`*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#1C2333;line-height:1.5;font-size:13px;margin:0 auto;padding:28px;max-width:900px}
+h1,h2,h3{font-family:Georgia,serif;margin:0}h3{font-size:16px;margin:18px 0 6px;border-bottom:1px solid #e4dfd3;padding-bottom:4px}h4{margin:14px 0 4px;font-size:14px}p{margin:4px 0}
+.cover{background:linear-gradient(160deg,#22304f,#2f4a70 55%,#8a5560);color:#fff;border-radius:14px;padding:56px 44px;min-height:900px;page-break-after:always}
+.cover .k{letter-spacing:.2em;font-size:11px;opacity:.85}.cover h1{font-size:46px;margin:14px 0 8px}.cover .stats{display:flex;gap:10px;margin:44px 0}
+.cover .stat{flex:1;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);border-radius:8px;padding:10px}.cover .stat b{display:block;font-family:Georgia,serif;font-size:24px}
+.cover .stat span{font-size:10px;letter-spacing:.08em;text-transform:uppercase}.cover ul{columns:2;list-style:"✦ ";padding-left:16px}.cover .q{font-family:Georgia,serif;font-style:italic;font-size:18px;margin-top:70px}
+.sec{background:linear-gradient(90deg,#e6eef8,#fff);border-radius:10px;padding:14px 18px;margin:0 0 12px;display:flex;gap:16px;align-items:center;page-break-before:always}
+.sec .no{font-family:Georgia,serif;font-size:32px;font-weight:700;color:#e0623c}.sec h2{font-size:22px}.sec small{color:#5E6678}
+.toc td{border:0;border-bottom:1px dashed #ddd;padding:4px 6px}.toc td:first-child{color:#e0623c;font-weight:700;width:28px}.toc td:last-child{text-align:right;color:#5E6678}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border-bottom:1px solid #e6e2d9;padding:6px 8px;text-align:left;vertical-align:top}th{background:#1f2536;color:#fff;font-size:12px}tr:nth-child(even) td{background:#faf7f0}
+.cards{display:flex;flex-wrap:wrap;gap:8px}.card{flex:1 1 150px;background:#f8f5ee;border:1px solid #e9e3d6;border-radius:8px;padding:8px 10px}.card .l{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#5E6678}
+.card b{display:block;font-family:Georgia,serif;font-size:22px}.card small{color:#5E6678}
+.bar{position:relative;background:#eee7da;border-radius:6px;height:16px;min-width:70px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.bar span{position:relative;font-size:10px;font-weight:700;padding-left:6px;line-height:16px}
+.box{border-radius:8px;padding:10px 14px;margin:10px 0;border-left:4px solid}.box h5{margin:0 0 4px;font-size:13px}.box ul,.box ol{margin:4px 0;padding-left:18px}
+.ok{background:#e6f3ea;border-color:#2e8b57}.ok h5{color:#2e8b57}.bad{background:#fbe7e4;border-color:#c0452f}.bad h5{color:#c0452f}.info{background:#e6eff7;border-color:#2f6690}.info h5{color:#2f6690}
+.warn{background:#fdf3dc;border-color:#c9952a}.warn h5{color:#8a6410}.note{background:#ebe9f8;border-color:#6b5bb5}.note h5{color:#6b5bb5}
+.ex{border:1px solid #e4dfd3;border-radius:8px;padding:10px;margin:8px 0;page-break-inside:avoid}.ex .l{font-size:10px;letter-spacing:.08em;color:#e0623c;font-weight:700;text-transform:uppercase}
+.ans{background:#e6f3ea;border-radius:6px;padding:6px 10px;margin-top:6px}.x{font-size:12px}.x::before{content:"× ";color:#c0452f;font-weight:700}
+.opt b{color:#2f6690;margin-right:6px}.opt{display:inline-block;margin-right:14px}
+.err{display:flex;gap:12px;border-bottom:1px dashed #ddd;padding:6px 0;page-break-inside:avoid}.err .d{width:70px;font-weight:700;font-size:12px}.err .d small{display:block;color:#5E6678;font-weight:400}
+.you{color:#c0452f}.right{color:#2e8b57;font-weight:700}.tag{background:#c0452f;color:#fff;border-radius:8px;font-size:10px;padding:1px 6px;font-weight:700}
+.hq{border-bottom:1px solid #e6e2d9;padding:8px 0;page-break-inside:avoid}.hno{background:#1f2536;color:#fff;border-radius:5px;padding:1px 6px;font-weight:700;font-size:11px}.src{background:#f3efe6;border-radius:8px;font-size:10px;padding:2px 6px;color:#5E6678}
+.keys{display:flex;flex-wrap:wrap;gap:4px}.keys span{background:#f8f5ee;border-radius:5px;padding:2px 8px;width:19%}.keys b{color:#2f6690}
+.pocket{columns:2;column-gap:12px;font-size:11.5px}.pocket .box{break-inside:avoid;margin:0 0 10px}.pocket td,.pocket th{padding:3px 5px;font-size:11px}code{background:#f3efe6;border-radius:3px;padding:0 3px}
+.pass{background:#f8f5ee;border-left:3px solid #d9c9a8;padding:6px 10px;font-size:12px;margin:4px 0}`;
+const dLvl=a=>a>=.75?"#2e8b57":a>=.55?"#c9952a":"#c0452f";
+const dBar=(c,n)=>n?`<div class="bar"><i style="width:${Math.max(8,pct(c,n))}%;background:${dLvl(c/n)}"></i><span style="color:${c/n>=.55?"#fff":"#1C2333"}">${c}/${n}</span></div>`:"—";
+const dBox=(cls,title,body)=>`<div class="box ${cls}"><h5>${title}</h5>${body}</div>`;
+const dList=(items,ordered)=>`<${ordered?"ol":"ul"}>${items.map(t=>`<li>${t}</li>`).join("")}</${ordered?"ol":"ul"}>`;
+const dOpts=o=>o.map((t,k)=>`<span class="opt"><b>${LETTERS[k]}</b>${esc(t)}</span>`).join("");
+const D_KIND={seviye:"Seviye testi",kisa:"Kısa set",telafi:"Telafi",tanima:"Tanıma",mock:"Deneme",oturum:"Oturum"};
+const dTopic=id=>CURRICULUM.find(c=>c.id===id);
+const dTitle=s=>s.kind==="oturum"||s.kind==="telafi"?(dTopic(s.topic)||{}).t||D_KIND[s.kind]:D_KIND[s.kind]||s.kind;
+const dLight=l=>(LIGHT[l]||LIGHT.none).l;
+const dFams=()=>Object.entries(S.fams).filter(([k])=>FAMILIES[k]).sort((a,b)=>LIGHT_ORDER[a[1].light]-LIGHT_ORDER[b[1].light]||b[1].wrong-a[1].wrong);
+const dRef=m=>`${fmtShort(dayOf(m.t))}${m.ref?" "+m.ref:""}`;
+function defterSpan(){const first=S.sessions.map(s=>s.date).sort()[0]||today();const weekOf=d=>Math.floor(Math.max(0,diffDays(first,d))/7)+1;return {first,weekOf,weeks:weekOf(today())}}
+const studiedTopics=()=>{const ids=new Set(S.sessions.filter(s=>s.topic).map(s=>s.topic));return CURRICULUM.filter(c=>ids.has(c.id)&&LESSONS[c.id])};
+function retestQuestions(max=40){const missed=new Set(S.mistakes.map(m=>m.q));const used=new Set();const out=[];
+  for(const m of S.mistakes.slice().reverse()){if(out.length>=max)break;const b=pickBank(x=>x.fam===m.fam&&!missed.has(x.q)&&(m.fam==="okuma"||!x.g),1,used)[0];if(b)out.push({q:prepBank(b),from:m})}
+  return out.reverse()}
+function dProgress(){const {first,weekOf,weeks}=defterSpan();const e=esc;
+  const ss=S.sessions.slice().sort((a,b)=>a.date<b.date?-1:1);const wk=[...Array(weeks)].map((_,i)=>i+1);
+  const cards=wk.map(w=>{const l0=ss.filter(s=>weekOf(s.date)===w);if(!l0.length)return "";const from=addDays(first,(w-1)*7);
+    return `<h3>Hafta ${w} · ${fmtShort(from)} – ${fmtShort(addDays(from,6))}</h3><div class="cards">${l0.map(s=>`<div class="card"><div class="l">${fmtShort(s.date)} · ${e(dTitle(s))}</div><b>${s.c}/${s.n}</b><small>%${s.p}${s.pf!=null&&s.pf!==s.p?` · sonunda %${s.pf}`:""}${s.spq?` · ${s.spq} sn/soru`:""}</small></div>`).join("")}</div>`}).join("");
+  const wAvg=wk.map(w=>{const l=ss.filter(s=>weekOf(s.date)===w);return l.length?pct(l.reduce((a,s)=>a+s.c,0),l.reduce((a,s)=>a+s.n,0)):null});
+  const trend=wAvg.filter(x=>x!==null).length>1?`<p>Haftalık ilk deneme ortalaması: ${wAvg.map((x,i)=>x===null?null:`hafta ${i+1} <b>%${x}</b>`).filter(Boolean).join(" → ")}. Resmî skor ilk denemedir.</p>`:"";
+  const cell=(fams,w)=>{const a=S.attempts.filter(x=>fams.includes(x.fam)&&weekOf(dayOf(x.t))===w);return dBar(a.filter(x=>x.ok).length,a.length)};
+  const areas=`<h3>Alan alan gelişim</h3><table><tr><th>Alan</th>${wk.map(w=>`<th>Hafta ${w}</th>`).join("")}</tr>${AREAS.map(a=>`<tr><td><b>${e(a.l)}</b></td>${wk.map(w=>`<td>${cell(a.f,w)}</td>`).join("")}</tr>`).join("")}</table>`;
+  const tp=studiedTopics().map(t=>{const l=ss.filter(s=>s.topic===t.id);return `<tr><td><b>${e(t.t)}</b></td><td>${dBar(l[0].c,l[0].n)}</td><td>${l.length>1?dBar(l[l.length-1].c,l[l.length-1].n):"—"}</td><td>${t.f.map(f=>dLight(fam(f).light)).join(" · ")}</td></tr>`});
+  const topics=tp.length?`<h3>Konular · ilk oturum → son durum</h3><table><tr><th>Konu</th><th>İlk oturum</th><th>Son oturum</th><th>Durum</th></tr>${tp.join("")}</table>`:"";
+  const fe=dFams();const good=[];
+  fe.filter(([,f])=>f.light==="green"&&f.wrong>0).forEach(([k,f])=>good.push(`<b>Eski tuzak kapandı:</b> ${e(FAMILIES[k].n)} (${f.wrong} yanlıştan sonra üst üste ${f.streak} doğru).`));
+  const clean=fe.filter(([,f])=>f.light==="green"&&!f.wrong).map(([k])=>FAMILIES[k].n);if(clean.length)good.push(`<b>Sorunsuz hata türleri:</b> ${e(clean.join(", "))}.`);
+  const best=ss.filter(s=>s.date>=addDays(today(),-6)).sort((a,b)=>b.p-a.p)[0];
+  if(best)good.push(`<b>Haftanın en iyi oturumu:</b> ${fmtShort(best.date)} · ${e(dTitle(best))} ${best.c}/${best.n} (%${best.p}).`);
+  const open=[];fe.filter(([,f])=>f.light==="red").slice(0,3).forEach(([k,f])=>open.push(`<b>${e(FAMILIES[k].n)}:</b> ${f.wrong} yanlış, hâlâ açık. Kontrol: ${e(FAMILIES[k].tool)}`));
+  const wr=S.attempts.filter(a=>a.t>Date.now()-7*864e5&&!a.ok);const sure=wr.filter(a=>!a.u).length;
+  if(wr.length>=3&&sure/wr.length>=.6)open.push(`<b>Kontrol:</b> son 7 günün ${wr.length} yanlışının ${sure} tanesi emin olarak yapıldı. Bilgi var, kontrol eksik: soru tipi → etiket → şık.`);
+  const timed=S.attempts.filter(a=>a.t>Date.now()-7*864e5&&a.s);const spq=timed.length?Math.round(timed.reduce((x,a)=>x+a.s,0)/timed.length):null;
+  if(spq&&spq<75)open.push(`<b>Hız:</b> soru başına ortalama ${spq} sn (hedef ≥75 sn).`);
+  const red=fe.find(([,f])=>f.light==="red");
+  const goal=red?`<b>${e(FAMILIES[red[0]].n)}:</b> ${e(FAMILIES[red[0]].tool)} Hata tekrar testinde bu türden yeni sorular var; önce onları çöz.`:spq&&spq<75?"Her soruda etiketi yazmadan şıklara geçme; soru başına en az 75 sn.":"Bir deneme çöz ve 10 saniyelik kontrolü tam denemede uygula.";
+  return `${cards}${trend}${areas}${topics}${good.length?dBox("ok","🌱 Oturanlar",dList(good)):""}${open.length?dBox("bad","🎯 Hâlâ açık olanlar",dList(open,true)):""}${dBox("ok","💡 Bu haftanın tek hedefi",`<p>${goal}</p>`)}`}
+function dLesson(d,fams){const e=esc;const att=S.attempts.filter(a=>fams.includes(a.fam));const mine=S.mistakes.filter(m=>fams.includes(m.fam));
+  const intro=att.length?`<p>Bu konunun hata türlerinden <b>${att.length}</b> soru çözdün; ilk denemede <b>%${pct(att.filter(a=>a.ok).length,att.length)}</b>. Durum: ${fams.map(f=>`${e(FAMILIES[f].n)} <b>${dLight(fam(f).light)}</b>`).join(" · ")}.</p>`:"";
+  const parts=(d.parts||[]).map((p,i)=>`<h3>${i+1}. ${e(p.baslik)}</h3>${md(p.anlatim)}${p.tablo&&p.tablo.cols?`<table><tr>${p.tablo.cols.map(c=>`<th>${e(c)}</th>`).join("")}</tr>${(p.tablo.rows||[]).map(r=>`<tr>${r.map(c=>`<td>${inl(e(c))}</td>`).join("")}</tr>`).join("")}</table>`:""}${p.tatbikat?`<h4>Hızlı tatbikat (cevaplar yanında)</h4><p>Her satırı önce sağdaki sütunları kapatıp kendin dene.</p><table><tr>${p.tatbikat.cols.map(c=>`<th>${e(c)}</th>`).join("")}</tr>${p.tatbikat.rows.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join("")}</tr>`).join("")}</table>`:""}${(p.kutular||[]).map(b=>dBox(b.tur==="tuzak"?"warn":"info",b.tur==="tuzak"?"⚠️ Tuzak":b.tur==="puf"?"💡 Püf":"📌 Kural",md(b.metin))).join("")}${(p.ornekler||[]).map((x,j)=>`<div class="ex"><div class="l">Örnek ${j+1}</div><p>${e(x.q)}</p><p>${dOpts(x.o||[])}</p><div class="ans"><b>✅ Cevap: ${LETTERS[+x.a]}) ${e((x.o||[])[+x.a])}</b><p>${inl(e(x.neden))}</p>${(x.celdiriciler||[]).map((t,k)=>t&&k!==+x.a?`<div class="x"><b>${e((x.o||[])[k])}:</b> ${e(t)}</div>`:"").join("")}</div></div>`).join("")}`).join("");
+  const errs=mine.length?dBox("bad",`🎯 Senin bu kuraldaki hataların (${mine.length})`,dList(mine.slice(-8).map(m=>`<b>${dRef(m)}:</b> ${e(m.ua!=null?m.o[m.ua]:"boş")} → <b>${e(m.o[m.a])}</b>${m.diag?` <i>(${e(m.diag)})</i>`:""}`))):"";
+  return `${intro}${d.mantik?dBox("info","📌 Adım kutusu",md(d.mantik)):""}${(d.kontrol||[]).length?dBox("info","Kontrol listesi",dList(d.kontrol.map(t=>inl(e(t))),true)):""}${parts}${(d.tuzaklar||[]).length?dBox("warn","⚠️ Sık tuzaklar",dList(d.tuzaklar.map(t=>inl(e(t))))):""}${errs}${(d.hatirlanacaklar||[]).length?dBox("note","✍️ Hatırlanacaklar",dList(d.hatirlanacaklar.map(t=>inl(e(t))),true)):""}`}
+function dMistakes(){const e=esc;const ids=[...new Set(S.mistakes.map(m=>m.fam))].filter(k=>FAMILIES[k]).sort((a,b)=>S.mistakes.filter(m=>m.fam===b).length-S.mistakes.filter(m=>m.fam===a).length);
+  if(!ids.length)return "<p>Henüz hata yok.</p>";
+  const closed=dFams().filter(([,f])=>f.light==="green"&&f.wrong>0).map(([k,f])=>`${FAMILIES[k].n} (${f.wrong} kez kaçtı, şimdi üst üste ${f.streak} doğru)`);
+  return (closed.length?dBox("ok","🌱 Kapanan tuzaklar",`<p>${e(closed.join(" · "))}</p>`):"")+ids.map((k,gi)=>{const ms=S.mistakes.filter(m=>m.fam===k);
+    return `<h3>${LETTERS[gi]||gi+1} · ${e(FAMILIES[k].n)} (${ms.length})</h3>${ms.map((m,i)=>`<div class="err"><div class="d">${fmtShort(dayOf(m.t))}<small>${e(m.ref||"")}${m.un?" ★":""}</small></div><div>Sen: <span class="you">${e(m.ua!=null?m.o[m.ua]:"boş")}</span> → Doğrusu: <span class="right">${e(m.o[m.a])}</span> ${i?'<span class="tag">tekrar</span>':""}<br>${inl(e(m.tip||m.x))}${m.diag?`<br><i>Teşhisin: ${e(m.diag)}</i>`:""}</div></div>`).join("")}`}).join("")}
+function dPocket(){const e=esc;if(typeof POCKET==="undefined")return "";
+  return `<div class="pocket">${POCKET.map(b=>`<div class="box ${b.warn?"warn":"info"}"><h5>${b.warn?"⚠️":"📌"} ${e(b.t)}</h5>${b.items?dList(b.items.map(t=>inl(e(t))),!b.warn):""}${b.table?`<table><tr>${b.table.cols.map(c=>`<th>${e(c)}</th>`).join("")}</tr>${b.table.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i?e(c):"<b>"+e(c)+"</b>"}</td>`).join("")}</tr>`).join("")}</table>`:""}${b.foot?`<p>${inl(e(b.foot))}</p>`:""}</div>`).join("")}</div>`}
+function defterHTML(){const e=esc;const {first,weeks}=defterSpan();const p=S.profile;const topics=studiedTopics();const retest=retestQuestions();const left=diffDays(today(),p.examDate);
+  const exN=topics.reduce((a,t)=>a+LESSONS[t.id].parts.reduce((b,x)=>b+(x.ornekler||[]).length,0),0);const days=[...new Set(S.vocab.map(v=>v.day))].sort();
+  const secs=[
+    {t:"Nerede duruyorsun?",d:`${S.sessions.length} oturumun skorları · hafta 1–${weeks}`,h:dProgress()},
+    ...topics.map(t=>({t:t.t,d:t.f.map(f=>FAMILIES[f].n).join(" · "),h:dLesson(LESSONS[t.id],t.f)})),
+    {t:"Hata analizi",d:"türüne göre gruplanmış bütün hatalar",h:dMistakes()},
+    {t:"Hata tekrar testi",d:"her tuzak için yeni bir soru",h:retest.length?`<p>Şimdiye kadar yanlış yaptığın her tuzak için <b>yeni</b> bir soru. Aynı hatayı tekrar yapıyor musun, burada görürsün. Cevaplar en sonda.</p>${retest.map(({q,from},i)=>`<div class="hq"><span class="hno">H${i+1}</span> <span class="src">${dRef(from)} · ${e(FAMILIES[q.fam]?FAMILIES[q.fam].n:q.fam)}</span>${q.p?`<div class="pass">${e(q.p)}</div>`:""}<p>${e(q.q).replace(/\n/g,"<br>")}</p><p>${dOpts(q.o)}</p></div>`).join("")}`:"<p>Henüz tekrar edilecek hata yok.</p>"},
+    {t:"Kelime listesi",d:days.length?`${fmtShort(days[0])} – ${fmtShort(days[days.length-1])}, güne göre`:"henüz kelime yok",h:days.map(d=>{const s=S.sessions.find(s=>s.date===d&&s.topic);return `<h3>${fmtDate(d)}${s?" · "+e((dTopic(s.topic)||{}).t||""):""}</h3><table><tr><th>Kelime / kalıp</th><th>Anlam</th><th>Örnek</th></tr>${S.vocab.filter(v=>v.day===d).map(v=>`<tr><td><b>${v.prep?"◆ ":""}${e(v.w)}</b></td><td>${e(v.m)}</td><td><i>${e(v.ex)}</i></td></tr>`).join("")}</table>`}).join("")||"<p>Henüz kelime yok.</p>"},
+    {t:"Cep kartı",d:"tek bakışta bütün kurallar",h:dPocket()},
+    {t:"Cevap anahtarı",d:"kısa açıklamalarla",h:retest.length?`<h3>Hata tekrar testi</h3><div class="keys">${retest.map(({q},i)=>`<span><b>H${i+1}</b> ${LETTERS[q.a]}</span>`).join("")}</div>${retest.map(({q},i)=>`<p><b>H${i+1} → ${LETTERS[q.a]}) ${e(q.o[q.a])}:</b> ${inl(e(q.tip||q.x))}</p>`).join("")}`:"<p>—</p>"}
+  ];
+  const cover=`<div class="cover"><div class="k">YDS · KİŞİSEL ÇALIŞMA DEFTERİ</div><h1>YDS Çalışma Defteri</h1><p style="font-size:16px">Konu anlatımların, çözümlü örnekler, hata analizin ve hata tekrar testin. Adım adım, tekrar edilebilir.</p>
+<div class="stats"><div class="stat"><span>Sınav</span><b>${fmtShort(p.examDate)}</b></div><div class="stat"><span>Hedef</span><b>${p.target}+</b></div><div class="stat"><span>Sınava kalan</span><b>${left>=0?left+" gün":"—"}</b><span>${fmtShort(today())} itibarıyla</span></div></div>
+<div class="k">BU DEFTERDE</div><ul><li>${topics.length} konu bölümü, ${exN} çözümlü örnek</li><li>${S.mistakes.length} hatanın türüne göre analizi</li><li>${retest.length} soruluk hata tekrar testi</li><li>${S.vocab.length} kelime ve kalıp</li><li>Cep kartı</li><li>Açıklamalı cevap anahtarı</li></ul>
+<p class="q">“${dFams().some(([,f])=>f.light==="red")?"Aynı tuzağa ikinci kez düşmemek, yeni konu öğrenmekten hızlı puan getirir.":"Bilgi sende. Her boşlukta 10 saniyelik kontrol: soru tipi → etiket → şık."}”</p>
+<p style="margin-top:60px;font-size:12px">Hafta ${weeks} · ${fmtDate(first)} – ${fmtDate(today())} · Cevap anahtarı en sonda</p></div>`;
+  const toc=`<h2>İçindekiler</h2><table class="toc">${secs.map((s,i)=>`<tr><td>${i+1}</td><td><b>${e(s.t)}</b></td><td>${e(s.d)}</td></tr>`).join("")}</table>
+<h2 style="margin-top:18px">Bu defter nasıl kullanılır?</h2><div class="cards"><div class="card"><b style="font-size:13px">1 · Önce konuyu oku</b><small>Her bölüm kuralın mantığıyla başlar, sonra çözümlü örnekler gelir.</small></div><div class="card"><b style="font-size:13px">2 · Hata analizine bak</b><small>Hatalar türüne göre gruplu; “tekrar” rozeti aynı tuzağa yeniden düştüğünü gösterir.</small></div><div class="card"><b style="font-size:13px">3 · Hata tekrar testi</b><small>Her tuzak için yeni soru. Süre tut: soru başına ~75 sn, önce etiketi yaz.</small></div><div class="card"><b style="font-size:13px">4 · Cep kartı</b><small>Akşam tekrarında ya da sınav sabahı ona bak.</small></div></div>`;
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>YDS Çalışma Defteri · ${fmtShort(today())}</title><style>${DEFTER_CSS}</style></head><body>${cover}${toc}
+${secs.map((s,i)=>`<div class="sec"><span class="no">${i+1}</span><div><h2>${e(s.t)}</h2><small>${e(s.d)}</small></div></div>${s.h}`).join("")}
+</body></html>`}
+async function exportDefter(){if(await saveFile(`yds-defter-${today()}.html`,defterHTML(),"text/html","#dlOut"))toast("Defter indirildi. Tarayıcıda açıp yazdır → PDF olarak kaydet.")}
 
 /* ================= Boot ================= */
 route();checkReminders();initCloud();
