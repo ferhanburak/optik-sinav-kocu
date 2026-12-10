@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Optik Sınav Koçu</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1864,7 +1865,7 @@ tc:{mantik:"Dilbilgisi boşluklarının çoğu bilgi eksiğinden değil, **kontr
  hatirlanacaklar:["Her boşlukta 10 saniye: soru tipi → etiket → şık.","E/H → tam mı eksik mi? → çapa → kalıp.","Etiket ile şıkkın türü uyuşmalı.","Soru başına en az ~75 sn; hız hataya dönüşür.","Deneme sonunda emin olduğun dilbilgisi sorularına kontrol turu at."]},
 };
 
-// Cep kartı: bütün kurallar tek bakışta. Defter PDF'inde ve Defter › Trickler sekmesinde gösterilir.
+// Cep kartı: bütün kurallar tek bakışta. Defter PDF'inde ve Defter › Cep kartı sekmesinde gösterilir.
 
 const POCKET=[
   {
@@ -2299,7 +2300,7 @@ function vPlan(){const p=S.profile;if(!UI.month)UI.month=today().slice(0,7);
   </div></section>`}
 
 /* ================= View: Defter ================= */
-function vDefter(){const tabs=[["yanlis","Yanlış defteri"],["notlar","Konu notları"],["trick","Trickler"],["karar","Karar notları"],["haftalik","Haftalık defter"]];
+function vDefter(){const tabs=[["yanlis","Yanlış defteri"],["notlar","Konu notları"],["trick","Cep kartı"],["karar","Karar notları"],["haftalik","Çalışma defteri"]];
   let body="";
   if(UI.defter==="yanlis"){
     const ids=[...new Set([...Object.keys(S.fams),...S.mistakes.map(m=>m.fam)])].filter(k=>FAMILIES[k]).sort((a,b)=>LIGHT_ORDER[fam(a).light]-LIGHT_ORDER[fam(b).light]);

@@ -1,4 +1,4 @@
-// Cep kartı: bütün kurallar tek bakışta. Defter PDF'inde ve Defter › Trickler sekmesinde gösterilir.
+// Cep kartı: bütün kurallar tek bakışta. Defter PDF'inde ve Defter › Cep kartı sekmesinde gösterilir.
 export interface PocketBox {
   t: string;
   warn?: boolean;
