@@ -49,6 +49,18 @@ Telefona **Expo Go** uygulamasını kur ve terminalde çıkan QR kodu okut. Tara
 | `tests/` | Jest testleri: motor (`logic.test.ts`), Supabase RLS (`rls/`), gizli anahtar taraması (`security/`); test kartları `tests/catalog/` |
 | `supabase/migrations/` | Bulut tablosu ve erişim kuralları |
 | `web/` | Tek sayfalık önceki web sürümü (Claude Artifact) |
+| `docs/analysis/` | test-hub analizinin ürettiği belgeler: SRS, SDD, test raporu ve fonksiyon listesi (otomatik üretildi, kontrol edilmedi) |
+| `.github/workflows/` | test-hub iş akışları: testler (`test-hub.yml`) ve elle başlatılan analiz (`test-hub-analyze.yml`) |
+
+## Sürekli entegrasyon (test-hub)
+
+Testler GitHub Actions'ta test-hub'ın ortak `mobile-ci` iş akışıyla çalışır:
+
+- **Pull request:** hızlı takım.
+- **`main`'e push:** uçtan uca takım; sonuçlar `tests/catalog/` kartlarıyla eşleştirilir ve kırılan kartlar için GitHub Issue açılır, düzelince kapanır.
+- **Elle başlatma (Run workflow):** tam takım.
+
+`test-hub-analyze` iş akışı yalnızca elle başlatılır; projeyi inceleyip yeni testler ve kartlarla bir pull request açar. Bunun için repoda `CLAUDE_CODE_OAUTH_TOKEN` gizli değeri tanımlı olmalı ve Actions'ın pull request açmasına izin verilmiş olmalı.
 
 ## Hesap ve eşitleme (Supabase)
 
