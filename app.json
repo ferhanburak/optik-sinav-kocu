@@ -8,9 +8,11 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.optik.sinavkocu"
     },
     "android": {
+      "package": "com.optik.sinavkocu",
       "adaptiveIcon": {
         "backgroundColor": "#FBE6EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -24,12 +26,18 @@
     },
     "plugins": [
       "expo-notifications",
-      "expo-web-browser"
-    ],
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F6F7F9"
-    }
+      "expo-web-browser",
+      "expo-sharing",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#F6F7F9"
+        }
+      ]
+    ]
   }
 }

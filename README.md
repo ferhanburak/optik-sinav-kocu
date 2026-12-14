@@ -62,6 +62,16 @@ Testler GitHub Actions'ta test-hub'ın ortak `mobile-ci` iş akışıyla çalı�
 
 `test-hub-analyze` iş akışı yalnızca elle başlatılır; projeyi inceleyip yeni testler ve kartlarla bir pull request açar. Bunun için repoda `CLAUDE_CODE_OAUTH_TOKEN` gizli değeri tanımlı olmalı ve Actions'ın pull request açmasına izin verilmiş olmalı.
 
+## Uygulama paketi (EAS Build)
+
+Ayarlar `eas.json` ve `app.json` içinde. Paket adı `com.optik.sinavkocu` (Android ve iOS). Sürüm numaralarını EAS tutar (`appVersionSource: remote`) ve üretim derlemesinde kendisi artırır.
+
+- **İlk kurulum (bir kez):** `npm i -g eas-cli`, `eas login`, `eas init` (projeyi Expo hesabına bağlar ve `app.json`'a proje kimliğini yazar).
+- **Supabase değerleri:** `.env` git'e girmediği için EAS'a gitmez. Bulut eşitleme derlemede de çalışsın istiyorsan değerleri EAS ortam değişkeni olarak bir kez ekle: `eas env:create --name EXPO_PUBLIC_SUPABASE_URL --value ... --environment preview --environment production --visibility plaintext` (anon anahtar için de aynısı). Eklenmezse uygulama eşitlemesiz, yalnızca cihazda çalışır.
+- **Deneme APK'sı:** `eas build -p android --profile preview` telefona doğrudan kurulan bir APK üretir.
+- **Mağaza paketi:** `eas build -p android --profile production` Play Store için AAB üretir; `eas submit -p android` ile yüklenir (Play Console hesabı gerekir).
+- **Derlemeden önce:** `npx expo-doctor`, `npm run typecheck` ve `npm test` temiz olmalı.
+
 ## Hesap ve eşitleme (Supabase)
 
 Uygulama girişsiz tam çalışır. `.env` dosyası varsa profil ekranında **Google ile giriş yap** düğmesi açılır; giriş yapınca çalışma verileri hesaba eşitlenir. Kayıt listeleri (cevaplar, oturumlar, yanlışlar, kelimeler, denemeler) iki cihazdan birleştirilir; profil, plan ve konu durumları gibi tek değerli alanlarda en son değişen cihaz kazanır. Bir cihaz bir hesapla ilk kez eşitlendiğinde bu alanlar buluttan gelir.
