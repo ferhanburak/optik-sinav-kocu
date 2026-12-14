@@ -116,17 +116,26 @@ describe("OPT-MOB-023 sınava özel kurallar", () => {
     expect([half.qs.length, half.skipped.length, mini.qs.length, mini.skipped.length]).toEqual([40, 0, 20, 0]);
   });
 
-  test("art arda iki YÖKDİL tam denemesinde hiç ortak soru yok", () => {
-    store.openExam("yokdil");
-    for (let i = 0; i < 20; i++) {
-      store.S.seen = {};
-      const m1 = E.buildMock("full").qs;
-      m1.forEach((x) => { store.S.seen[x.bid!] = "2026-01-01"; });
-      const old = new Set(m1.map((x) => x.bid));
-      const m2 = E.buildMock("full").qs;
-      expect(m2).toHaveLength(80);
-      expect(m2.filter((x) => old.has(x.bid)).map((x) => x.sec)).toEqual([]);
+  // Art arda k tam deneme: her deneme öncekilerin hiçbirinden soru almaz
+  const runMocks = (k: number, check?: (qs: ReturnType<typeof E.buildMock>["qs"]) => void) => {
+    store.S.seen = {};
+    const old = new Set<string>();
+    for (let j = 0; j < k; j++) {
+      const m = E.buildMock("full").qs;
+      expect(m).toHaveLength(80);
+      expect(m.filter((x) => old.has(x.bid!)).map((x) => `${j + 1}. deneme ${x.sec}`)).toEqual([]);
+      check?.(m);
+      m.forEach((x) => { old.add(x.bid!); store.S.seen[x.bid!] = `2026-01-0${j + 1}`; });
     }
+  };
+
+  test("art arda dört YDS tam denemesinde hiç ortak soru yok", () => {
+    for (let i = 0; i < 10; i++) runMocks(4);
+  });
+
+  test("art arda üç YÖKDİL tam denemesinde hiç ortak soru yok", () => {
+    store.openExam("yokdil");
+    for (let i = 0; i < 10; i++) runMocks(3);
   });
 
   test("YÖKDİL'de her hata türü için 3 soruluk alıştırma var, sınavda olmayan bölüm gelmez", () => {
@@ -172,20 +181,19 @@ describe("OPT-MOB-024 YÖKDİL alanları", () => {
     expect(Object.entries(g).filter(([, v]) => v.size > 1).map(([k]) => k)).toEqual([]);
   });
 
-  test.each(fields)("%s: art arda iki tam denemenin alanlı bölümleri tamamen o alandan ve tekrarsız", (f) => {
+  test.each(fields)("%s: art arda üç tam denemenin alanlı bölümleri tamamen o alandan ve tekrarsız", (f) => {
     store.openExam("yokdil");
     store.S.profile.alan = f;
     for (let i = 0; i < 10; i++) {
       store.S.seen = {};
-      const m1 = E.buildMock("full").qs;
-      const off = m1.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => x.sec);
-      expect(off).toEqual([]);
-      m1.forEach((x) => { store.S.seen[x.bid!] = "2026-01-01"; });
-      const old = new Set(m1.map((x) => x.bid));
-      const m2 = E.buildMock("full");
-      expect(m2.qs).toHaveLength(80);
-      expect(m2.qs.filter((x) => old.has(x.bid))).toEqual([]);
-      expect(m2.qs.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => x.sec)).toEqual([]);
+      const old = new Set<string>();
+      for (let j = 0; j < 3; j++) {
+        const m = E.buildMock("full").qs;
+        expect(m).toHaveLength(80);
+        expect(m.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => `${j + 1}. deneme ${x.sec}`)).toEqual([]);
+        expect(m.filter((x) => old.has(x.bid!)).map((x) => `${j + 1}. deneme ${x.sec}`)).toEqual([]);
+        m.forEach((x) => { old.add(x.bid!); store.S.seen[x.bid!] = `2026-01-0${j + 1}`; });
+      }
     }
     store.S.profile.alan = undefined;
   });
