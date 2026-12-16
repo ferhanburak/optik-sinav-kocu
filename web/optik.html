@@ -289,7 +289,7 @@ details.rev summary::-webkit-details-marker{display:none}
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><span class="dots"><i class="f"></i><i></i><i class="f"></i></span>Optik <span class="muted" style="font-weight:600;font-size:.85rem">YDS</span></div>
+    <div class="brand"><span class="dots"><i class="f"></i><i></i><i class="f"></i></span>Optik <span class="muted" id="brandEx" style="font-weight:600;font-size:.85rem">YDS</span></div>
     <div class="hdr-r">
       <span class="count" id="hdrCount"></span>
       <span class="sync" id="sync"><i></i><span>Bu cihazda</span></span>
@@ -335,7 +335,7 @@ const LABELS={
   TR:{t:"txt",q:"Boşluğa kendi Türkçe kelimen",ph:"ör. hafifletmek"}
 };
 const LIGHT={red:{c:"var(--bad)",l:"açık"},yellow:{c:"var(--warn)",l:"düzeliyor"},green:{c:"var(--ok)",l:"oturdu"},none:{c:"var(--line)",l:"veri yok"}};
-const CURRICULUM=[
+const CURRICULUM_ALL=[
   {w:0,id:"t0",t:"Seviye testi",kind:"mock",f:[]},
   {w:1,id:"tf",t:"Altın kural: “Fiil var mı?”",f:["eh"]},
   {w:1,id:"t1",t:"Bağlaçlar: zıtlık",f:["eh"]},
@@ -388,6 +388,14 @@ const TRICKS=[
 ];
 const DIAG=["Kuralı bilmiyordum","Kuralı karıştırdım","Hızlı geçtim","Etiketi yazmadım","Kelimeyi bilmiyordum","Şıkları yanlış eledim","Yanlış tıkladım"];
 const MOCK_LAYOUT=[["kelime",6],["gramer",10],["cloze",10],["tamamlama",10],["ceviri",6],["okuma",20],["diyalog",5],["restatement",4],["paragraf",4],["bozan",5]];
+/* Sınavlar: mobil src/data/exams.ts ile aynı kurallar. Her sınavın verisi ayrı tutulur. */
+const EXAMS={yds:{n:"YDS",layout:MOCK_LAYOUT,readPer:4,noSec:[],noTopic:[],pace:"16. soru ~20 dk · 26. soru ~35 dk · 40. soru ~60 dk",cps:[[16,20],[26,35],[40,60]]},
+  yokdil:{n:"YÖKDİL",layout:[["kelime",6],["gramer",14],["cloze",10],["tamamlama",11],["ceviri",12],["paragraf",6],["bozan",6],["okuma",15]],readPer:3,noSec:["diyalog","restatement"],noTopic:["t19","t20"],pace:"20. soru ~25 dk · 30. soru ~40 dk · 40. soru ~60 dk",cps:[[20,25],[30,40],[40,60]],fields:true}};
+const FIELDS={fen:{n:"Fen Bilimleri",d:"Fizik, kimya, biyoloji, yer ve çevre bilimleri, mühendislik"},saglik:{n:"Sağlık Bilimleri",d:"Tıp, hemşirelik, eczacılık, diş hekimliği, beslenme"},sosyal:{n:"Sosyal Bilimler",d:"Tarih, ekonomi, eğitim, psikoloji, hukuk, sosyoloji"}};
+const LKE="optik-web-exam";
+let EXAM=(()=>{try{return localStorage.getItem(LKE)==="yokdil"?"yokdil":"yds"}catch{return "yds"}})();
+const RU=()=>EXAMS[EXAM]||EXAMS.yds, EXN=()=>RU().n;
+let CURRICULUM=CURRICULUM_ALL.filter(c=>!RU().noTopic.includes(c.id));
 const MOCK_MODES={full:{l:"Tam deneme",n:80,min:180},half:{l:"Yarım deneme (1–40)",n:40,min:90},mini:{l:"Mini deneme",n:20,min:45}};
 const AREAS=[
   {id:"kelime",l:"Kelime bilgisi ve türetme",f:["kelime","turetme"]},
@@ -1649,6 +1657,33 @@ const SETS17=[
 {f:"paragraf",s:"bozan",fld:"sosyal",q:"(I) Voter turnout has fallen in many democracies over recent decades. (II) Some researchers link this to a growing distrust of politicians. (III) Others point out that young people are less likely to vote than older people. (IV) To encourage participation, some countries have made voting easier, for example by allowing people to vote by post. (V) Political parties were first formed in the seventeenth and eighteenth centuries.",o:["I","II","III","IV","V"],a:4,h:"Odak seçimlere katılımın düşmesi ve nedenleri.",x:"I-IV seçime katılımın düşüşünü, nedenlerini ve önlemleri anlatıyor; V partilerin tarihine geçiyor.",d:["Konuyu açıyor.","Bir neden.","Başka bir neden.","Önlem.",""]},
 ];
 
+// YÖKDİL alanları: daha önce yazılmış soruların alanı. Yeni sorularda alan soruyla birlikte yazılır (fld).
+// Parçalı sorular grup numarasıyla ("g401"), diğerleri banka kimliğiyle (bid) etiketlenir.
+// Etiketsiz sorular genel sayılır ve her alanda kullanılabilir.
+
+const FIELD_OF={
+  // Okuma parçaları
+  g1: "fen", g2: "saglik", g3: "sosyal", g401: "sosyal", g402: "fen", g403: "fen", g601: "fen", g602: "sosyal", g603: "sosyal", g604: "fen",
+  bfpal7y: "fen", b3653qp: "fen", b1e50azw: "sosyal",
+  // Cloze parçaları
+  g4: "saglik", g5: "fen", g501: "saglik", g502: "sosyal",
+  // Çeviri
+  b133jovh: "sosyal", bd8fjqu: "saglik", bic76gw: "sosyal", bvfmhdn: "fen", b3mvtdt: "saglik", boietb8: "sosyal",
+  bv3jng1: "fen", bsbd37f: "saglik", bpshbce: "sosyal", bc0q2b8: "saglik", b1rneqow: "sosyal", bx9fy2p: "sosyal",
+  bnxaa2k: "saglik", b1qzl4ej: "fen", b110vp8v: "sosyal", bxrhzpr: "fen", bwwkb0o: "saglik", b1lithcu: "sosyal",
+  b1h29b00: "fen", b1wrc0wg: "saglik", b3lu6pn: "sosyal", balsv7j: "fen", bnunc8u: "saglik", bxntbuk: "sosyal",
+  // Paragraf tamamlama
+  ba5dpl8: "sosyal", b1cloebh: "fen", b7spjyo: "fen", bkfgdeb: "saglik", b1t2h8mp: "fen", blfgtgz: "sosyal",
+  b1r0mh6y: "saglik", bw6dbi6: "sosyal", bj6ro54: "fen", b1lwypfr: "sosyal", b1n0c5y5: "saglik", b161g88h: "sosyal",
+  // Anlamı bozan cümle
+  b2iw8sb: "sosyal", b12cm6xa: "sosyal", bht31sw: "sosyal", b8m647a: "sosyal", b1jj6nh6: "fen", bq25rym: "fen",
+  bkbwjt7: "fen", bga5gv3: "fen", b16io9tq: "sosyal", bgzqmq4: "sosyal", b1vlsbpp: "sosyal", b1nufv9r: "fen",
+  // Cümle tamamlama
+  b1mlceux: "fen", bdtxr4w: "saglik", bhx19kq: "fen", b1gpxv8m: "fen", b1q56jp3: "fen", b1axoccy: "fen", b1g5cfd: "saglik",
+  b1xnzvzq: "sosyal", b43ssqg: "fen", btvsi03: "sosyal", bsf1e5h: "sosyal", b12ts949: "sosyal", b14an9rr: "sosyal",
+  bo3yf1d: "sosyal", b10mngso: "sosyal", b1bqh66x: "sosyal", b136slm8: "sosyal",
+};
+
 /* Optik YDS hazır konu anlatımları, bölüm 1 (Hafta 1–2). Düzen: adım kutusu → ana tablo → destek → kontrol listesi → çözümlü örnekler → örnek soru → hatırlanacaklar */
 const LESSONS1={
 t1:{mantik:"Her bağlaç sorusunda aynı sıra:\n- **1. YAPI:** boşluktan virgüle kadar çekimli fiil var mı? (E/H)\n- **2. ANLAM:** iki yarıya +/− koy. Şaşırtıyor mu? → zıtlık.\n- **3. ZAMAN:** tense uyuyor mu?",
@@ -2268,11 +2303,14 @@ const TABS=[["bugun","Bugün"],["plan","Plan"],["defter","Defter"],["kelimeler",
 /* ================= Built-in content: lessons + question bank ================= */
 const LESSONS=Object.assign({},typeof LESSONS1!=="undefined"?LESSONS1:{},typeof LESSONS2!=="undefined"?LESSONS2:{},typeof LESSONS4!=="undefined"?LESSONS4:{});
 const qhash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return "b"+(h>>>0).toString(36)};
-const BANK_ALL=(()=>{const all=[...(typeof BANK1!=="undefined"?BANK1:[]),...(typeof BANK2!=="undefined"?BANK2:[]),...(typeof SETS1!=="undefined"?SETS1:[]),...(typeof SETS2!=="undefined"?SETS2:[]),...(typeof SETS3!=="undefined"?SETS3:[]),...(typeof SETS4!=="undefined"?SETS4:[]),...(typeof SETS5!=="undefined"?SETS5:[]),...(typeof SETS6!=="undefined"?SETS6:[]),...(typeof SETS7!=="undefined"?SETS7:[]),...(typeof SETS8!=="undefined"?SETS8:[]),...(typeof SETS9!=="undefined"?SETS9:[]),...(typeof SETS10!=="undefined"?SETS10:[]),...(typeof SETS11!=="undefined"?SETS11:[]),...(typeof SETS12!=="undefined"?SETS12:[]),...(typeof SETS13!=="undefined"?SETS13:[]),...(typeof SETS14!=="undefined"?SETS14:[]),...(typeof SETS15!=="undefined"?SETS15:[]),...(typeof SETS16!=="undefined"?SETS16:[]),...(typeof SETS17!=="undefined"?SETS17:[])];const gp={};all.forEach(x=>{if(x.g&&x.p)gp[x.g]=x.p});
-  return all.map(x=>({bid:qhash((x.g?"g"+x.g:"")+x.q),fam:x.f,sec:x.s,g:x.g||null,p:x.p||(x.g?gp[x.g]:"")||"",q:x.q,o:x.o,a:x.a,lab:x.l||"",hint:x.h||"",x:x.x||"",d:x.d||[],tip:x.t||""}))})();
+const BANK_ALL=(()=>{const all=[...(typeof BANK1!=="undefined"?BANK1:[]),...(typeof BANK2!=="undefined"?BANK2:[]),...(typeof SETS1!=="undefined"?SETS1:[]),...(typeof SETS2!=="undefined"?SETS2:[]),...(typeof SETS3!=="undefined"?SETS3:[]),...(typeof SETS4!=="undefined"?SETS4:[]),...(typeof SETS5!=="undefined"?SETS5:[]),...(typeof SETS6!=="undefined"?SETS6:[]),...(typeof SETS7!=="undefined"?SETS7:[]),...(typeof SETS8!=="undefined"?SETS8:[]),...(typeof SETS9!=="undefined"?SETS9:[]),...(typeof SETS10!=="undefined"?SETS10:[]),...(typeof SETS11!=="undefined"?SETS11:[]),...(typeof SETS12!=="undefined"?SETS12:[]),...(typeof SETS13!=="undefined"?SETS13:[]),...(typeof SETS14!=="undefined"?SETS14:[]),...(typeof SETS15!=="undefined"?SETS15:[]),...(typeof SETS16!=="undefined"?SETS16:[]),...(typeof SETS17!=="undefined"?SETS17:[])];const gp={},gf={},FO=typeof FIELD_OF!=="undefined"?FIELD_OF:{};all.forEach(x=>{if(x.g&&x.p)gp[x.g]=x.p;if(x.g&&x.fld)gf[x.g]=x.fld});
+  return all.map(x=>{const bid=qhash((x.g?"g"+x.g:"")+x.q);return {bid,fam:x.f,sec:x.s,g:x.g||null,p:x.p||(x.g?gp[x.g]:"")||"",q:x.q,o:x.o,a:x.a,lab:x.l||"",hint:x.h||"",x:x.x||"",d:x.d||[],tip:x.t||"",fld:x.fld||(x.g?gf[x.g]||FO["g"+x.g]:FO[bid])||null}})})();
+/* Açık sınavda sorulabilen sorular; seçilen alana uzaklık: aynı alan 0, genel 1, başka alan 2 */
+const bankQ=()=>{const no=RU().noSec;return no.length?BANK_ALL.filter(x=>!no.includes(x.sec)):BANK_ALL};
+const offField=x=>{const w=RU().fields?S.profile.alan:null;return !w?0:x.fld===w?0:x.fld?2:1};
 function prepBank(x){const fixed=x.sec==="bozan"||!!x.g;const idx=fixed?[0,1,2,3,4]:shuffle([0,1,2,3,4]);return Object.assign({},x,{id:uid(),o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a),d:idx.map(i=>x.d[i]||""),rep:false})}
 function pickBank(pred,n,used){if(n<=0)return [];const old=addDays(today(),-3);const sc=x=>{const s=S.seen&&S.seen[x.bid];return s?(s>=old?2:1):0};
-  const out=shuffle(BANK_ALL.filter(x=>pred(x)&&!used.has(x.bid))).sort((a,b)=>sc(a)-sc(b)).slice(0,n);out.forEach(x=>used.add(x.bid));return out}
+  const out=shuffle(bankQ().filter(x=>pred(x)&&!used.has(x.bid))).sort((a,b)=>sc(a)*3+offField(a)-(sc(b)*3+offField(b))).slice(0,n);out.forEach(x=>used.add(x.bid));return out}
 function buildBankSet({n,warm,topic,repFams,tanima}){const used=new Set();const out=[];const reps=new Set();
   (repFams||[]).forEach(f=>{const r=pickBank(x=>x.fam===f&&!x.g,1,used)[0];if(r){out.push(r);reps.add(r.bid)}});
   const weakOrder=Object.entries(S.fams).filter(([k])=>FAMILIES[k]).sort((a,b)=>LIGHT_ORDER[a[1].light]-LIGHT_ORDER[b[1].light]||b[1].wrong-a[1].wrong).map(([k])=>k);
@@ -2285,15 +2323,17 @@ function buildBankSet({n,warm,topic,repFams,tanima}){const used=new Set();const 
   if(out.length<n)out.push(...pickBank(x=>!x.g,n-out.length,used));
   if(out.length<n-1)return null;
   return shuffle(out.slice(0,n)).map(x=>{const q=prepBank(x);q.rep=reps.has(x.bid);return q})}
-function bankSection(s,n,used){if(s==="okuma"||s==="cloze"){const per=s==="okuma"?4:5;if(n%per)return null;const groups={};BANK_ALL.filter(x=>x.sec===s&&x.g).forEach(x=>(groups[x.g]=groups[x.g]||[]).push(x));
-    const last=g=>g.reduce((m,x)=>{const d=(S.seen&&S.seen[x.bid])||"";return d>m?d:m},"");const gs=shuffle(Object.values(groups).filter(g=>g.length===per&&!g.some(x=>used.has(x.bid)))).sort((a,b)=>last(a)<last(b)?-1:last(a)>last(b)?1:0);if(gs.length<n/per)return null;const out=gs.slice(0,n/per).flat();out.forEach(x=>used.add(x.bid));return out.map(prepBank)}
+function bankSection(s,n,used){if(s==="okuma"||s==="cloze"){const per=s==="okuma"?RU().readPer:5;if(n%per)return null;const groups={};bankQ().filter(x=>x.sec===s&&x.g).forEach(x=>(groups[x.g]=groups[x.g]||[]).push(x));
+    const last=g=>g.reduce((m,x)=>{const d=(S.seen&&S.seen[x.bid])||"";return d>m?d:m},"");const fits=g=>s==="okuma"?g.length>=per:g.length===per;const take=g=>{const k=new Set(shuffle(g).slice(0,per));return g.filter(x=>k.has(x))};
+    const gs=shuffle(Object.values(groups).filter(g=>fits(g)&&!g.some(x=>used.has(x.bid)))).sort((a,b)=>last(a)<last(b)?-1:last(a)>last(b)?1:offField(a[0])-offField(b[0]));if(gs.length<n/per)return null;const out=gs.slice(0,n/per).flatMap(take);out.forEach(x=>used.add(x.bid));return out.map(prepBank)}
   if(s==="ceviri"){const tr=x=>/[çğıöşüÇĞİÖŞÜ]/.test(x.q);const cp=[...pickBank(x=>x.sec===s&&!tr(x),Math.ceil(n/2),used),...pickBank(x=>x.sec===s&&tr(x),Math.floor(n/2),used)];return cp.length===n?cp.map(prepBank):null}
   const pool=pickBank(x=>x.sec===s&&!x.g,n,used);return pool.length===n?pool.map(prepBank):null}
 const lightHTML=l=>{const L=LIGHT[l]||LIGHT.none;return `<span class="light"><i style="background:${L.c}"></i>${L.l}</span>`};
 const lvl=a=>a===null||a===undefined?"":a>=.75?"lvl-good":a>=.55?"lvl-mid":"lvl-low";
 
 /* ================= State & storage ================= */
-const LK="optik-yds-v2", LKN="optik-yds-notes-v2";
+const LKN="optik-yds-notes-v2";
+let LK=EXAM==="yds"?"optik-yds-v2":`optik-${EXAM}-v2`;
 function defaultProfile(){return {examDate:addDays(today(),60),target:70,dailyMin:75,time:"13:58",vocabTime:"21:30",defterDay:0,defterTime:"18:57",days:[0,1,2,3,4,5,6],format:"step",remind:true}}
 function defaultState(){return {v:2,onboarded:false,tanima:false,profile:defaultProfile(),topics:CURRICULUM.map((c,i)=>({id:c.id,status:i===1?"aktif":"bekliyor"})),fams:{},attempts:[],mistakes:[],vocab:[],sessions:[],decisions:[],mocks:[],skips:[],todos:[],seedApplied:false,lessonFor:{},seen:{}}}
 function normalize(s){const d=defaultState();if(!s||s.v!==2)return d;s=Object.assign(d,s);
@@ -2322,17 +2362,29 @@ function saveNotesLocal(){try{localStorage.setItem(LKN,JSON.stringify(NOTES))}ca
 async function putNote(n){NOTES=NOTES.filter(x=>x.id!==n.id);NOTES.unshift(n);saveNotesLocal();if(Store.notes){try{await Store.notes.doc(n.id).set(n)}catch{}}}
 function setSync(cls,txt){const el=$("#sync");el.className="sync "+cls;el.lastElementChild.textContent=txt}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),ms))]);
+/* Açık sınavın bulut kaydı: YDS eski yerinde (state), diğer sınavlar state-<sınav> */
+async function loadCloudState(){if(!Store.db)return;const ex=EXAM;
+  const ref=Store.db.doc(ex==="yds"?`data/users/${Store.uid}/state`:`data/users/${Store.uid}/state-${ex}`);
+  const snap=await withTimeout(ref.get(),10000);if(ex!==EXAM)return;
+  Store.ref=ref;
+  if(snap.exists){const d=normalize(JSON.parse(JSON.stringify(snap.data())));if(d.v===2&&(d.onboarded||!S.onboarded)){S=d;try{localStorage.setItem(LK,JSON.stringify(S))}catch{}}else await flush()}
+  else await flush()}
+/* Sınav değiştirir: önce açık sınavın verisi kaydedilir, sonra yenisinin verisi (yerel, ardından bulut) açılır */
+async function setExam(ex,alan){if(!EXAMS[ex])return;
+  if(ex!==EXAM){clearTimeout(saveTimer);trim();try{localStorage.setItem(LK,JSON.stringify(S))}catch{}await flush();Store.ref=null;
+    EXAM=ex;try{localStorage.setItem(LKE,ex)}catch{}LK=ex==="yds"?"optik-yds-v2":`optik-${ex}-v2`;CURRICULUM=CURRICULUM_ALL.filter(c=>!RU().noTopic.includes(c.id));
+    try{S=normalize(JSON.parse(localStorage.getItem(LK)))}catch{S=defaultState()}}
+  if(alan&&RU().fields)S.profile.alan=alan;
+  try{localStorage.setItem(LK,JSON.stringify(S))}catch{}
+  render();try{await loadCloudState()}catch{}if(alan&&RU().fields&&S.profile.alan!==alan){S.profile.alan=alan}save();render()}
 async function initCloud(){
   const [db,user]=await Promise.all([useCap("db"),useCap("user")]);
   if(!db||!user){setSync("","Bu cihazda");return}
   let id=null;try{id=await user.id()}catch{}
   if(!id){setSync("","Bu cihazda (giriş yok)");return}
   try{
-    const ref=db.doc(`data/users/${id}/state`);
-    const snap=await withTimeout(ref.get(),10000);
-    Store.ref=ref;Store.notes=ref.collection("notes2");
-    if(snap.exists){const d=normalize(JSON.parse(JSON.stringify(snap.data())));if(d.v===2&&(d.onboarded||!S.onboarded)){S=d;try{localStorage.setItem(LK,JSON.stringify(S))}catch{}}else await flush()}
-    else await flush();
+    Store.db=db;Store.uid=id;Store.notes=db.doc(`data/users/${id}/state`).collection("notes2");
+    await loadCloudState();
     try{const ns=await withTimeout(Store.notes.get(),10000);const cloud=ns.docs.map(d=>d.data()).filter(Boolean);const ids=new Set(cloud.map(n=>n.id));
       for(const n of NOTES) if(!ids.has(n.id)){cloud.push(n);Store.notes.doc(n.id).set(n).catch(()=>{})}
       NOTES=cloud.sort((a,b)=>b.t-a.t);saveNotesLocal()}catch{}
@@ -2391,7 +2443,7 @@ async function genSet({n,topic,repeats,warm,signal,extra}){
   const body=warm
     ?`Toplam ${n} soruluk bir ISINMA seti yaz. Günün konusundan bağımsız olsun: gizli tekrarlar ve "fiil var mı?" yapı soruları (aile eh, iki aşamalı: önce E/H etiketi, sonra şık). Tümü sec "gramer" ya da "kelime".`
     :`Toplam ${n} soruluk bir SET yaz. Dağılım: bugünün konusu "${topic}" için yaklaşık ${Math.max(2,n-6)} soru; 3-4 edat kalıbı sorusu (fam "edat"); 1-2 kelime türetme sorusu (fam "turetme"); kalanlar gizli tekrar.${extra||""}`;
-  const prompt=`Sen 2026-YDS'ye (ÖSYM, İngilizce) hazırlanan bir öğrencinin koçusun. ÖSYM'nin çıkmış sorularını kopyalama; bütün sorular özgün ve gerçek YDS üslubunda, akademik İngilizceyle yazılsın. Soru kökleri ve şıklar İngilizce (çeviri sorularında bir taraf Türkçe), açıklamalar Türkçe ve sade olsun.
+  const prompt=`Sen 2026-${EXN()}'ye (ÖSYM, İngilizce) hazırlanan bir öğrencinin koçusun. ÖSYM'nin çıkmış sorularını kopyalama; bütün sorular özgün ve gerçek ${EXN()} üslubunda, akademik İngilizceyle yazılsın. Soru kökleri ve şıklar İngilizce (çeviri sorularında bir taraf Türkçe), açıklamalar Türkçe ve sade olsun.
 ${body}${reps}
 Her soruda 5 şık ve tek doğru cevap olsun. Doğru cevapları A-E arasında dengeli dağıt. Açıklamada şık harfi kullanma, şıkkın kendisine atıf yap.
 ${Q_SCHEMA}
@@ -2400,7 +2452,7 @@ Yalnızca JSON dizisi döndür, başka metin yazma.`;
 async function verifyQs(qs,signal){if(!qs.length)return {qs,dropped:0};
   try{const sample=await getSample();
     const txt=qs.map((q,i)=>`#${i}\n${q.p?"Parça: "+q.p+"\n":""}${q.q}\n${q.o.map((o,j)=>LETTERS[j]+") "+o).join("\n")}`).join("\n\n");
-    const out=await sample.json(`Aşağıdaki YDS sorularını sen çöz; cevap anahtarı sende yok. Her soru için tek doğru şıkkı seç. Birden fazla şık savunulabiliyorsa ya da hiçbiri doğru değilse "belirsiz": true yaz.
+    const out=await sample.json(`Aşağıdaki ${EXN()} sorularını sen çöz; cevap anahtarı sende yok. Her soru için tek doğru şıkkı seç. Birden fazla şık savunulabiliyorsa ya da hiçbiri doğru değilse "belirsiz": true yaz.
 Yalnızca JSON dizisi döndür: [{"i":0,"a":"C","belirsiz":false}]
 
 ${txt}`,{cache:false,signal});
@@ -2411,10 +2463,10 @@ ${txt}`,{cache:false,signal});
 async function genLesson(topic,signal){
   const sample=await getSample();const fams=topic.f||[];
   const myErr=S.mistakes.filter(m=>fams.includes(m.fam)).slice(-5).map(m=>`"${m.q.slice(0,160)}" → seçtiği "${m.o[m.ua]??"boş"}", doğrusu "${m.o[m.a]}"${m.diag?` (kendi teşhisi: ${m.diag})`:""}`).join("\n");
-  const prompt=`YDS'ye hazırlanan bir öğrenciye "${topic.t}" konusunu anlat. Öğrenci kâğıda not alıyor, anlatım not almaya uygun olsun. Türkçe, sıcak ama net yaz; örnek cümleler İngilizce.
+  const prompt=`${EXN()}'ye hazırlanan bir öğrenciye "${topic.t}" konusunu anlat. Öğrenci kâğıda not alıyor, anlatım not almaya uygun olsun. Türkçe, sıcak ama net yaz; örnek cümleler İngilizce.
 Düzen her zaman şu sırada: adım kutusu (her soruda uygulanacak kontrol sırası, ör. 1. YAPI → 2. ANLAM → 3. ZAMAN) → ana tablo (satır = anlam, sütun = yapı) → destek tabloları → kontrol listesi → çözümlü örnekler → örnek sorular → 5 satırlık hatırlanacaklar. Dil kısa, madde madde ve Türkçe; İngilizce yalnızca örneklerde.
 Kurallar:
-- Önce kuralın mantığını sade Türkçeyle anlat, sonra YDS'de nasıl sorulduğunu göster.
+- Önce kuralın mantığını sade Türkçeyle anlat, sonra ${EXN()}'de nasıl sorulduğunu göster.
 - Çözümlü örneklerde "neden" önce yapıyı, sonra anlamı açıklasın; her çeldirici için tek cümle yaz (ör. "Due to yapıca doğru, anlamca ters").
 - Her partta öğrenciye kısa bir "sence neden?" sorusu sor (ör. "I wish I have more time neden yanlış?") ve beklenen cevabı tek cümleyle ver.
 - Tabloda sütun = yapı (ör. bağlaç | edat | geçiş zarfı), satır = anlam; satırlar yan yana okunabilsin.
@@ -2432,12 +2484,12 @@ Yalnızca şu yapıda JSON döndür:
   if(!out||!Array.isArray(out.parts)||!out.parts.length)throw{code:"invalid_json"};return out}
 async function genVocab(n,signal){const sample=await getSample();
   const known=S.vocab.slice(-250).map(v=>v.w).join(", ");
-  const out=await sample.json(`YDS için ${n} yeni akademik İngilizce kelime ya da kalıp seç (fiil, sıfat, zarf, isim ve edat kalıpları karışık; en az 3 tanesi edat kalıbı olsun, ör. "attribute to", "in view of"). Bunları kullanma: ${known||"-"}.
+  const out=await sample.json(`${EXN()} için ${n} yeni akademik İngilizce kelime ya da kalıp seç (fiil, sıfat, zarf, isim ve edat kalıpları karışık; en az 3 tanesi edat kalıbı olsun, ör. "attribute to", "in view of"). Bunları kullanma: ${known||"-"}.
 Yalnızca JSON dizisi döndür: [{"w":"kelime","m":"Türkçe anlamı","ex":"kısa İngilizce örnek cümle","prep":false}]  (edat kalıbıysa "prep": true)`,{cache:false,signal});
   return (Array.isArray(out)?out:[]).filter(v=>v&&v.w&&v.m).slice(0,n).map(v=>({id:uid(),w:String(v.w).trim(),m:String(v.m).trim(),ex:String(v.ex||""),prep:!!v.prep,day:today(),box:0,due:addDays(today(),1),ok:0,bad:0}))}
 async function genDecision(sum,signal){const sample=await getSample();
   const last=S.decisions.slice(-1)[0];
-  return await sample.json(`Sen bir YDS koçusun. Bugünkü oturumun verisine bakıp kısa bir karar notu yaz. Öğrenciye ait olmayan görüş yazma; teşhisi öğrencinin kendi notlarından kur. Türkçe, net.
+  return await sample.json(`Sen bir ${EXN()} koçusun. Bugünkü oturumun verisine bakıp kısa bir karar notu yaz. Öğrenciye ait olmayan görüş yazma; teşhisi öğrencinin kendi notlarından kur. Türkçe, net.
 Oturum: ${JSON.stringify(sum)}
 ${last?`Önceki karar: ${JSON.stringify(last.d)}`:""}
 Yalnızca JSON döndür: {"guclu":"","zayif":"","teshis":"","onlem":"yarın uygulanacak yeni önlem ya da ısınmaya eklenecek tuzak","yarin":"yarının planı, 1-2 cümle"}`,{signal})}
@@ -2445,7 +2497,7 @@ Yalnızca JSON döndür: {"guclu":"","zayif":"","teshis":"","onlem":"yarın uygu
 /* ================= Render: shell ================= */
 let VIEW="bugun";const UI={defter:"yanlis",famOpen:null,month:null,noteOpen:null,mockMode:"full",vFilter:"all"};
 function route(){const h=location.hash.replace("#","");VIEW=TABS.some(t=>t[0]===h)?h:"bugun";render()}
-function renderShell(){const p=S.profile;const left=diffDays(today(),p.examDate);
+function renderShell(){const p=S.profile;const left=diffDays(today(),p.examDate);const be=$("#brandEx");if(be)be.textContent=EXN()+(RU().fields&&p.alan?" · "+FIELDS[p.alan].n:"");
   $("#hdrCount").textContent=left>=0?`${left} gün kaldı`:"";
   $("#tabs").innerHTML=TABS.map(([id,l])=>`<a href="#${id}" class="${VIEW===id?"on":""}" ${VIEW===id?'aria-current="page"':""}>${ICON[id]}<span>${l}</span></a>`).join("")}
 function render(){renderShell();$("#main").innerHTML=({bugun:vToday,plan:vPlan,defter:vDefter,kelimeler:vVocab,deneme:vMock,ilerleme:vProgress}[VIEW])();if(VIEW==="ilerleme")drawCharts()}
@@ -2485,7 +2537,7 @@ function vToday(){const p=S.profile;const left=diffDays(today(),p.examDate);cons
   return `<section class="view">
   <div class="hero">
     <div class="days">${p.examSet&&left>=0?left:"—"}<small>gün kaldı</small></div>
-    <div style="min-width:0"><div class="label">YDS · ${p.examSet?fmtDate(p.examDate):"sınav tarihi girilmedi"} · hedef ${p.target}+</div>
+    <div style="min-width:0"><div class="label">${EXN()} · ${p.examSet?fmtDate(p.examDate):"sınav tarihi girilmedi"} · hedef ${p.target}+</div>
       <h2 style="margin-top:4px">${S.onboarded?(S.tanima?"Seni tanıyoruz":"Çalışma panelin"):"Hoş geldin"}</h2>
       ${!p.examSet?`<form class="row" data-form="examdate" style="margin-top:8px"><label class="small" for="exDate">Sınav tarihin:</label><input class="inp" type="date" id="exDate" style="width:auto" value="${p.examDate}"><button class="btn sm">Kaydet</button></form>`:`<p class="small muted" style="margin-top:6px">${t?`Aktif konu: ${esc(t.t)}`:""}${left>=0&&left<=7?" · Son hafta: denemeler ve hata analizi":""}</p>`}</div>
   </div>
@@ -2502,7 +2554,7 @@ function vToday(){const p=S.profile;const left=diffDays(today(),p.examDate);cons
   <div class="ogrid">
     ${opt("Günlük oturum",done.length?"":"Isınma, kelimeler, konu, set ve değerlendirme.",sessState.includes("plan-lines")?"":"",telafi?"telafi":"",`<div style="margin-top:4px">${sessState}</div>`)}
     ${opt("Seviye testi",place?`Son sonuç: <b>${place.c}/${place.n}</b> (${fmtShort(place.date)}). Yeniden çözüp ilerlemeni görebilirsin.`:"26 soru, ~40 dk. Her hata ailesinden soru sorar; plan ve tekrarlar sonuca göre kurulur.",`<button class="btn ${place?"":"pri"}" data-act="placement">${place?"Yeniden çöz":"Testi çöz"}</button>`,place?"":"Önerilen")}
-    ${opt("Deneme",lastMock?`Son deneme: <b>${lastMock.c}/${lastMock.n}</b> · puan ${lastMock.score} (${fmtShort(lastMock.date)}).`:"Tam (80 soru · 180 dk), yarım (40 · 90 dk) ya da mini (20 · 45 dk). Gerçek YDS dağılımında.",`<a class="btn" href="#deneme" style="text-decoration:none;color:inherit">Deneme çöz</a>`)}
+    ${opt("Deneme",lastMock?`Son deneme: <b>${lastMock.c}/${lastMock.n}</b> · puan ${lastMock.score} (${fmtShort(lastMock.date)}).`:"Tam (80 soru · 180 dk), yarım (40 · 90 dk) ya da mini (20 · 45 dk). Gerçek "+EXN()+" dağılımında.",`<a class="btn" href="#deneme" style="text-decoration:none;color:inherit">Deneme çöz</a>`)}
     ${opt("Zayıf aileni çalış",weakest?`${esc(FAMILIES[weakest[0]].n)} · ${LIGHT[weakest[1].light].l}. ${esc(FAMILIES[weakest[0]].tool)}`:"Soru çözdükçe en zayıf hata ailen burada çıkar; ondan 3 soruluk drill çözersin.",weakest?`<button class="btn" data-act="famdrill" data-f="${weakest[0]}">3 soru çöz</button>`:`<button class="btn" disabled>Henüz veri yok</button>`)}
     ${opt("Yanlış defteri",misN?`${misN} kayıt · ${lights.red} açık aile. Her kayıtta senin cevabın, doğrusu, neden ve püf.`:"Yanlışların ve emin olmadan doğru yaptıkların burada ailesine göre birikir.",`<button class="btn" data-act="gotab" data-v="defter" ${misN?"":"disabled"}>Aç</button>`)}
     ${opt("Kelime tekrarı",S.vocab.length?`${S.vocab.length} kelime · ${vdue} tanesinin tekrarı geldi. Akşam ${p.vocabTime}'da hatırlatılır.`:"Her oturumda 15 yeni kelime eklenir; elindeki listeyi de yapıştırabilirsin.",S.vocab.length?`<button class="btn" data-act="vrev">10 dk tekrar</button>`:`<a class="btn" href="#kelimeler" style="text-decoration:none;color:inherit">Kelimeler</a>`)}
@@ -2517,7 +2569,7 @@ function vToday(){const p=S.profile;const left=diffDays(today(),p.examDate);cons
       ${dec?`<div class="card"><div class="card-h"><h3>Son karar notu</h3><span class="muted small">${fmtDate(dayOf(dec.t))}</span></div>${decisionHTML(dec.d)}</div>`:""}
       <div class="card"><div class="card-h"><h3>Yapılacaklar</h3></div>
         ${S.todos.length?S.todos.map(td=>`<div class="item"><label class="chk" style="min-width:0"><input type="checkbox" data-todo="${td.id}" ${td.done?"checked":""}><span style="${td.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(td.t)}</span></label><button class="btn sm ghost" data-act="deltodo" data-id="${td.id}" aria-label="Sil">Sil</button></div>`).join(""):`<p class="muted small">ÖSYM'nin çıkmış sınavlarını kendin çözüp sonucunu buraya not edebilirsin.</p>`}
-        <form class="row" style="margin-top:10px" data-form="todo"><input class="inp" id="todoIn" placeholder="Ör. 2024-YDS/1'i çöz" style="flex:1"><button class="btn">Ekle</button></form></div>
+        <form class="row" style="margin-top:10px" data-form="todo"><input class="inp" id="todoIn" placeholder="Ör. 2024-${EXN()}/1'i çöz" style="flex:1"><button class="btn">Ekle</button></form></div>
     </div>
   </div></section>`}
 function decisionHTML(d){if(!d)return"";return `<div class="stack small">${[["Güçlü","guclu"],["Zayıf","zayif"],["Teşhis","teshis"],["Yeni önlem","onlem"],["Yarın","yarin"]].filter(([,k])=>d[k]).map(([l,k])=>`<div><span class="label">${l}</span><div>${esc(d[k])}</div></div>`).join("")}</div>`}
@@ -2542,7 +2594,7 @@ function vPlan(){const p=S.profile;if(!UI.month)UI.month=today().slice(0,7);
           return `<div class="day ${d.slice(0,7)!==UI.month?"out":""} ${d===today()?"today":""} ${ex?"exam":""}"><span class="n">${+d.slice(8)}</span>${ex?"<span>SINAV</span>":best!==null?`<span class="sc" style="background:${best>=80?"var(--ok-soft)":best>=60?"var(--warn-soft)":"var(--bad-soft)"}">%${best}</span>`:S.skips.includes(d)?'<span class="muted">atlandı</span>':""}</div>`}).join("")}</div></div>
       <div class="card"><h3 style="margin-bottom:8px">Hatırlatıcılar</h3>
         <div class="stack small">
-          <div class="item"><span><b>${p.time}</b> · Günlük YDS oturumu (${p.dailyMin} dk)</span></div>
+          <div class="item"><span><b>${p.time}</b> · Günlük ${EXN()} oturumu (${p.dailyMin} dk)</span></div>
           <div class="item"><span><b>${p.vocabTime}</b> · 10 dk kelime tekrarı</span></div>
           <div class="item"><span><b>${DOW[p.defterDay]} ${p.defterTime}</b> · Haftalık defter</span></div>
         </div>
@@ -2593,11 +2645,11 @@ function vVocab(){const list=S.vocab.filter(v=>UI.vFilter==="all"||(UI.vFilter==
 /* ================= View: Deneme ================= */
 function vMock(){const past=S.mocks.slice().reverse();const md0=MOCK_MODES[UI.mockMode];
   return `<section class="view">
-  <div><h2>Deneme</h2><p class="muted small">Gerçek YDS dağılımında, özgün sorular. Sayaç ileri sayar; 🔖 Sonra dön ve ★ Emin değilim işaretleri analize girer. 40. sorunun zamanı otomatik kaydedilir.</p></div>
+  <div><h2>Deneme</h2><p class="muted small">Gerçek ${EXN()} dağılımında, özgün sorular. Sayaç ileri sayar; 🔖 Sonra dön ve ★ Emin değilim işaretleri analize girer. 40. sorunun zamanı otomatik kaydedilir.</p></div>
   <div class="grid2">
     <div class="card stack"><div class="seg">${Object.entries(MOCK_MODES).map(([k,v])=>`<button class="${UI.mockMode===k?"on":""}" data-act="mmode" data-k="${k}">${v.l} · ${v.n} soru · ${v.min} dk</button>`).join("")}</div>
       <div class="small muted">Bölümler: ${mockLayout(UI.mockMode).map(([s,n])=>`${SECTIONS[s]} ${n}`).join(" · ")}</div>
-      <div class="small muted">Zaman kontrol noktaları: 16. soru ~20 dk · 26. soru ~35 dk · 40. soru ~60 dk.</div>
+      <div class="small muted">Zaman kontrol noktaları: ${RU().pace}.</div>${RU().fields?`<div class="small">${S.profile.alan?`Alan: <b>${FIELDS[S.profile.alan].n}</b>. Okuma, cloze, cümle tamamlama, çeviri, paragraf ve anlamı bozan cümle soruları önce bu alandan gelir.`:`Alan seçilmedi: Ayarlar'dan fen, sağlık ya da sosyal bilimleri seç.`} <button class="btn sm ghost" data-act="settings">Değiştir</button></div>`:""}
       <div class="row"><button class="btn pri" data-act="mockstart">${md0.l}yı başlat</button></div>
       <p class="small muted">Sorular bölüm bölüm yazılır ve doğrulanır; ilk bölüm hazır olunca başlarsın, diğerleri sen çözerken gelir.</p>
     </div>
@@ -2605,8 +2657,8 @@ function vMock(){const past=S.mocks.slice().reverse();const md0=MOCK_MODES[UI.mo
       ${past.length?`<div class="tblwrap"><table class="tbl"><thead><tr><th>Tarih</th><th>Tür</th><th>Doğru</th><th>Puan</th><th>40. soru</th></tr></thead><tbody>${past.map(m=>`<tr><td>${fmtShort(m.date)}</td><td>${esc(m.label||"")}</td><td class="n">${m.c}/${m.n}</td><td class="n"><b>${m.score??"—"}</b></td><td class="n">${m.t40?Math.round(m.t40/60)+" dk":"—"}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">Henüz deneme yok.</div>`}
     </div>
   </div></section>`}
-function mockLayout(mode){if(mode==="full")return MOCK_LAYOUT;if(mode==="half"){let left=40;const out=[];for(const [s,n] of MOCK_LAYOUT){if(left<=0)break;const k=Math.min(n,left);out.push([s,k]);left-=k}return out}
-  return [["kelime",2],["gramer",4],["cloze",5],["tamamlama",3],["ceviri",2],["okuma",4]]}
+function mockLayout(mode){const L=RU().layout;if(mode==="full")return L;if(mode==="half"){let left=40;const out=[];for(const [s,n] of L){if(left<=0)break;const k=Math.min(n,left);out.push([s,k]);left-=k}return out}
+  return [["kelime",2],["gramer",4],["cloze",5],["tamamlama",7-RU().readPer],["ceviri",2],["okuma",RU().readPer]]}
 
 /* ================= View: İlerleme ================= */
 function vProgress(){const ss=S.sessions.slice().sort((a,b)=>a.date<b.date?-1:1);
@@ -2738,10 +2790,10 @@ function kickoff(){const sig=P.ctl.signal;const t=P.topic;const short=P.sk==="sh
   if(P.needLesson)genLesson(t,sig).then(async d=>{if(P.kind!=="session")return;const n={id:uid(),t:Date.now(),title:t.t,topic:t.id,fams:t.f,data:d};P.lesson=n;S.lessonFor[t.id]=n.id;save();await putNote(n);drawSession()}).catch(e=>{if(P.kind!=="session"||e.code==="cancelled")return;P.lessonErr=e;drawSession()});
   const n=short?5:16;const topicTitle=t?(t.kind==="review"?`karışık tekrar: en zayıf aileler (${P.due.slice(0,4).map(f=>FAMILIES[f].n).join(", ")||"genel"})`:t.t):"karışık tekrar";
   const unk=unknownFams();
-  const tanExtra=S.tanima?` Bu bir TANIMA (teşhis) seti: öğrenciyi henüz tanımıyoruz. Soruları farklı ailelere ve bölümlere yay; özellikle şu ailelerden en az birer soru olsun: ${unk.map(f=>`${f} (${FAMILIES[f].n})`).join(", ")||"tüm aileler"}. Zorluk orta-gerçek YDS düzeyinde olsun.`:"";
+  const tanExtra=S.tanima?` Bu bir TANIMA (teşhis) seti: öğrenciyi henüz tanımıyoruz. Soruları farklı ailelere ve bölümlere yay; özellikle şu ailelerden en az birer soru olsun: ${unk.map(f=>`${f} (${FAMILIES[f].n})`).join(", ")||"tüm aileler"}. Zorluk orta-gerçek ${EXN()} düzeyinde olsun.`:"";
   const tb=buildBankSet({n,topic:t&&t.kind!=="review"?t:null,repFams:P.repTest,tanima:S.tanima});
   if(tb){P.test=tagRep(tb);P.fromBank=true;return}
-  genSet({n,topic:S.tanima?"teşhis: karışık YDS soruları":topicTitle,repeats:repLine(P.repTest),signal:sig,extra:(P.sk==="B"?" Bu bir telafi seansı: konu anlatımı yok, set ve tekrar odaklı.":"")+tanExtra})
+  genSet({n,topic:S.tanima?"teşhis: karışık "+EXN()+" soruları":topicTitle,repeats:repLine(P.repTest),signal:sig,extra:(P.sk==="B"?" Bu bir telafi seansı: konu anlatımı yok, set ve tekrar odaklı.":"")+tanExtra})
     .then(qs=>verifyQs(qs,sig)).then(r=>{if(P.kind!=="session")return;P.test=tagRep(r.qs);P.dropped=r.dropped;if(!r.qs.length)P.testErr={code:"invalid_json"};drawSession()})
     .catch(e=>{if(P.kind!=="session"||e.code==="cancelled")return;P.testErr=e;P.fallback=true;P.test=shuffle(BANK).slice(0,Math.min(n,BANK.length)).map(prepBank);drawSession()})}
 function nextPhase(){const i=P.phases.indexOf(P.phase);P.phase=P.phases[i+1]||"eval";if(P.phase==="eval")finishSession();drawSession();scrollTop()}
@@ -2870,8 +2922,8 @@ async function startMock(mode){const M=MOCK_MODES[mode];const layout=mockLayout(
       :s==="ceviri"?` Çeviri: yarısı İngilizce→Türkçe, yarısı Türkçe→İngilizce.`
       :s==="diyalog"?` Diyalog: iki kişilik kısa konuşma, boş kısım ---- ile.`:"").join("");
     try{const sample=await getSample();
-      const prompt=`2026-YDS formatında özgün deneme soruları yaz. ÖSYM sorularını kopyalama. ${spec}.${extra}
-Zorluk gerçek YDS seviyesinde olsun; her soruda tek doğru cevap.
+      const prompt=`2026-${EXN()} formatında özgün deneme soruları yaz. ÖSYM sorularını kopyalama. ${spec}.${extra}
+Zorluk gerçek ${EXN()} seviyesinde olsun; her soruda tek doğru cevap.
 ${Q_SCHEMA}
 Yalnızca JSON dizisi döndür.`;
       let qs=prepQs(await sample.json(prompt,{cache:false,signal:P.ctl.signal}));
@@ -2882,7 +2934,7 @@ Yalnızca JSON dizisi döndür.`;
     catch(e){if(P.kind!=="mock"||e.code==="cancelled")return;
       const want=g.secs.reduce((a,[,n])=>a+n,0);P.total-=want;skipped+=want;P.limit=Math.round(P.total/M.n*M.min*60);
       P.note=`${g.secs.map(([s])=>SECTIONS[s]).join(", ")} bölümü hazır soru bankasında yeterli değildi ve şu an yazılamadı; deneme ${P.total} soruyla devam ediyor.`;
-      if(!P.qs.length&&P.total<=0){P.fallback=errText(e);addQs(BANK_ALL.filter(x=>!x.g).slice(0,20).map(prepBank));P.total=P.qs.length}
+      if(!P.qs.length&&P.total<=0){P.fallback=errText(e);addQs(bankQ().filter(x=>!x.g).slice(0,20).map(prepBank));P.total=P.qs.length}
       drawMock();continue}}
   if(P.qs.length<P.total){P.total=P.qs.length;drawMock()}}
 function startMockTick(){clearInterval(tick);tick=setInterval(()=>{const el=$("#mTimer");if(!el)return;const e=(Date.now()-P.t0)/1000;el.innerHTML=`${hhmmss(e)}<small>kalan ${hhmmss(Math.max(0,P.limit-e))}</small>`;el.classList.toggle("low",P.limit-e<600)},1000)}
@@ -2913,9 +2965,9 @@ function mockFinish(){if(P.result)return;clearInterval(tick);if(P.ctl)P.ctl.abor
   S.mocks.push({id:uid(),date:today(),label:P.label,n,c,w,score,dur,t40:P.cp[40]||null,cp:P.cp,bySec});
   S.sessions.push({id:uid(),date:today(),kind:"mock",n,c,cf:c,p:pct(c,n),pf:pct(c,n),spq:n?Math.round(dur/Math.max(1,c+w)):null,dur:Math.round(dur/60)});save();drawMock();scrollTop()}
 function mockResultHTML(){const r=P.result;const qs=P.qs.slice(0,P.total);const blank=r.n-r.c-r.w;
-  const cps=[[16,20],[26,35],[40,60]].filter(([k])=>k<=r.n);
+  const cps=RU().cps.filter(([k])=>k<=r.n);
   return `<div class="card"><div class="score">
-    <div><div class="label">${r.n===80?"YDS puanı":"Tahmini puan"}</div><div class="big">${r.score}</div></div>
+    <div><div class="label">${r.n===80?EXN()+" puanı":"Tahmini puan"}</div><div class="big">${r.score}</div></div>
     <div><div class="label">Doğru</div><div class="mid" style="color:var(--ok)">${r.c}</div></div><div><div class="label">Yanlış</div><div class="mid" style="color:var(--bad)">${r.w}</div></div>
     <div><div class="label">Boş</div><div class="mid">${blank}</div></div><div><div class="label">Süre</div><div class="mid">${Math.round(r.dur/60)} dk</div></div></div>
     <div class="stack small" style="margin-top:12px">
@@ -3072,6 +3124,9 @@ function openSettings(){const p=S.profile;
   $("#modal").innerHTML=`<div class="modal-bg" data-act="closemodal"><div class="modal" role="dialog" aria-modal="true" aria-label="Ayarlar" onclick="event.stopPropagation()">
     <div class="row" style="margin-bottom:12px"><h3>Ayarlar</h3><span class="spacer"></span><button class="btn sm ghost" data-act="closemodal">Kapat</button></div>
     <form class="form" data-form="settings">
+      <div class="frow"><div class="field"><label for="sExam">Sınav</label><select class="inp" id="sExam" onchange="document.getElementById('sAlanBox').style.display=this.value==='yokdil'?'':'none'">${Object.entries(EXAMS).map(([k,v])=>`<option value="${k}" ${EXAM===k?"selected":""}>${v.n}</option>`).join("")}</select></div>
+        <div class="field" id="sAlanBox" style="${EXAM==="yokdil"?"":"display:none"}"><label for="sAlan">YÖKDİL alanı</label><select class="inp" id="sAlan"><option value="">Seç</option>${Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${p.alan===k?"selected":""}>${v.n}</option>`).join("")}</select></div></div>
+      <p class="small muted" style="margin-top:-4px">Her sınavın çalışma verisi ayrı tutulur; sınav değiştirince öbürününki silinmez.</p>
       <div class="frow"><div class="field"><label for="sDate">Sınav tarihi</label><input class="inp" type="date" id="sDate" value="${p.examDate}"></div><div class="field"><label for="sTarget">Hedef puan</label><input class="inp" type="number" id="sTarget" min="0" max="100" step="0.25" value="${p.target}"></div><div class="field"><label for="sMin">Günlük süre (dk)</label><input class="inp" type="number" id="sMin" min="20" max="180" step="5" value="${p.dailyMin}"></div></div>
       <div class="frow"><div class="field"><label for="sTime">Oturum saati</label><input class="inp" type="time" id="sTime" value="${p.time}"></div><div class="field"><label for="sVTime">Kelime tekrarı</label><input class="inp" type="time" id="sVTime" value="${p.vocabTime}"></div>
         <div class="field"><label for="sDDay">Haftalık defter</label><select class="inp" id="sDDay">${[1,2,3,4,5,6,0].map(d=>`<option value="${d}" ${+p.defterDay===d?"selected":""}>${DOW[d]}</option>`).join("")}</select></div><div class="field"><label for="sDTime">saat</label><input class="inp" type="time" id="sDTime" value="${p.defterTime}"></div></div>
@@ -3080,16 +3135,18 @@ function openSettings(){const p=S.profile;
       <label class="chk"><input type="checkbox" id="sRemind" ${p.remind?"checked":""}> Uygulama açıkken saatinde hatırlat</label>
       <div class="row"><button class="btn pri">Kaydet</button></div></form>
     <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px" class="row"><div style="flex:1;min-width:200px"><b>Başlangıç</b><div class="muted small">Kendini yeniden değerlendir ya da seviye testini tekrar çöz.</div></div><button class="btn" data-act="reonb">Yeniden yap</button></div>
-    <p class="small muted" style="margin-top:12px">Diğer sınavlar (YÖKDİL, YKS, KPSS, ALES) sonraki sürümlerde tek tek eklenecek.</p></div></div>`}
+    <p class="small muted" style="margin-top:12px">Diğer sınavlar (YKS, KPSS, ALES) sonraki sürümlerde tek tek eklenecek.</p></div></div>`}
 function saveSettings(f){const p=S.profile;if($("#sDate").value)p.examSet=true;p.examDate=$("#sDate").value||p.examDate;p.target=+$("#sTarget").value||p.target;p.dailyMin=+$("#sMin").value||p.dailyMin;p.time=$("#sTime").value||p.time;p.vocabTime=$("#sVTime").value||p.vocabTime;
   p.defterDay=+$("#sDDay").value;p.defterTime=$("#sDTime").value||p.defterTime;p.days=[...f.querySelectorAll('input[name="sDay"]:checked')].map(i=>+i.value);if(!p.days.length)p.days=[0,1,2,3,4,5,6];
-  p.format=$("#sFmt").value;p.remind=$("#sRemind").checked;save();$("#modal").innerHTML="";render();toast("Ayarlar kaydedildi.")}
+  p.format=$("#sFmt").value;p.remind=$("#sRemind").checked;const ex=$("#sExam").value,al=$("#sAlan").value;$("#modal").innerHTML="";
+  if(ex!==EXAM){if(ex==="yokdil"&&!al){toast("YÖKDİL için alan seç.");openSettings();$("#sExam").value="yokdil";$("#sAlanBox").style.display="";return}save();setExam(ex,al||null);toast(`${EXAMS[ex].n} açıldı.`);return}
+  if(RU().fields&&al)p.alan=al;save();render();toast("Ayarlar kaydedildi.")}
 
 /* ================= Coach (weekly) ================= */
 let coachCtl;
 async function coach(){const out=$("#coachOut");const wk=S.attempts.filter(a=>a.t>Date.now()-7*864e5);
   const bySec={};wk.forEach(a=>{const b=bySec[a.sec]=bySec[a.sec]||{n:0,c:0};b.n++;if(a.ok)b.c++});
-  const prompt=`Sen bir YDS koçusun. Sıcak, motive edici ama net, Türkçe yaz. Öğrenciye ait olmayan görüş yazma. Sınava ${diffDays(today(),S.profile.examDate)} gün var, hedef ${S.profile.target}+.
+  const prompt=`Sen bir ${EXN()} koçusun. Sıcak, motive edici ama net, Türkçe yaz. Öğrenciye ait olmayan görüş yazma. Sınava ${diffDays(today(),S.profile.examDate)} gün var, hedef ${S.profile.target}+.
 Bu hafta bölüm sonuçları (ilk deneme): ${Object.entries(bySec).map(([k,b])=>`${SECTIONS[k]} ${b.c}/${b.n}`).join("; ")||"veri yok"}.
 Hata aileleri: ${Object.entries(S.fams).filter(([k])=>FAMILIES[k]).map(([k,f])=>`${FAMILIES[k].n}: ${LIGHT[f.light].l}, ${f.wrong} yanlış`).join("; ")}.
 Oturumlar: ${S.sessions.slice(-7).map(s=>`${s.date} ${s.c}/${s.n}${s.spq?` ${s.spq}sn/soru`:""}`).join("; ")}.
@@ -3109,7 +3166,7 @@ function chime(){try{if(!audioCtx)return;const o=audioCtx.createOscillator(),g=a
 const fired=new Set();
 function checkReminders(){const p=S.profile;if(!p.remind)return;const now=new Date();const d=today();const hm=`${pad(now.getHours())}:${pad(now.getMinutes())}`;
   const fire=(key,time,msg)=>{if(fired.has(key+d)||hm<time)return;const late=(now.getHours()*60+now.getMinutes())-(+time.slice(0,2)*60+ +time.slice(3));fired.add(key+d);if(late<=30){toast(msg,15000);chime()}};
-  if(p.days.includes(now.getDay())&&!sessionsOn(d).filter(s=>s.src!=="cowork").length&&!S.skips.includes(d))fire("s",p.time,`<b>${p.time}</b> YDS oturumu zamanı. Bugün: ${esc((activeTopic()||{t:"tekrar"}).t)}`);
+  if(p.days.includes(now.getDay())&&!sessionsOn(d).filter(s=>s.src!=="cowork").length&&!S.skips.includes(d))fire("s",p.time,`<b>${p.time}</b> ${EXN()} oturumu zamanı. Bugün: ${esc((activeTopic()||{t:"tekrar"}).t)}`);
   fire("v",p.vocabTime,`<b>${p.vocabTime}</b> 10 dakikalık kelime tekrarı.`);
   if(now.getDay()===+p.defterDay)fire("d",p.defterTime,`<b>${p.defterTime}</b> Haftalık defter hazır. Defter › Haftalık defter.`)}
 setInterval(checkReminders,30000);
@@ -3120,10 +3177,10 @@ async function exportICS(){const p=S.profile;const stamp=new Date().toISOString(
   const byday=p.days.map(d=>["SU","MO","TU","WE","TH","FR","SA"][d]).join(",");
   const ev=(id,summary,time,dur,rule)=>{const [h,m]=time.split(":").map(Number);const end=new Date(2000,0,1,h,m+dur);return ["BEGIN:VEVENT",`UID:${id}@optik-yds`,`DTSTAMP:${stamp}`,`SUMMARY:${summary}`,`DTSTART:${d0}T${pad(h)}${pad(m)}00`,`DTEND:${d0}T${pad(end.getHours())}${pad(end.getMinutes())}00`,`RRULE:${rule};UNTIL=${until}`,"BEGIN:VALARM","ACTION:DISPLAY",`DESCRIPTION:${summary}`,"TRIGGER:-PT10M","END:VALARM","END:VEVENT"]};
   const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Optik//YDS Koc//TR","CALSCALE:GREGORIAN",
-    ...ev("oturum","YDS günlük oturum",p.time,p.dailyMin,`FREQ=WEEKLY;BYDAY=${byday}`),
-    ...ev("kelime","YDS 10 dk kelime tekrarı",p.vocabTime,10,"FREQ=DAILY"),
-    ...ev("defter","YDS haftalık defter",p.defterTime,20,`FREQ=WEEKLY;BYDAY=${["SU","MO","TU","WE","TH","FR","SA"][p.defterDay]}`),
-    "BEGIN:VEVENT","UID:sinav@optik-yds",`DTSTAMP:${stamp}`,"SUMMARY:2026-YDS/2 sınavı",`DTSTART;VALUE=DATE:${p.examDate.replace(/-/g,"")}`,`DTEND;VALUE=DATE:${addDays(p.examDate,1).replace(/-/g,"")}`,"END:VEVENT","END:VCALENDAR"];
+    ...ev("oturum",EXN()+" günlük oturum",p.time,p.dailyMin,`FREQ=WEEKLY;BYDAY=${byday}`),
+    ...ev("kelime",EXN()+" 10 dk kelime tekrarı",p.vocabTime,10,"FREQ=DAILY"),
+    ...ev("defter",EXN()+" haftalık defter",p.defterTime,20,`FREQ=WEEKLY;BYDAY=${["SU","MO","TU","WE","TH","FR","SA"][p.defterDay]}`),
+    "BEGIN:VEVENT","UID:sinav@optik-yds",`DTSTAMP:${stamp}`,"SUMMARY:"+EXN()+" sınavı",`DTSTART;VALUE=DATE:${p.examDate.replace(/-/g,"")}`,`DTEND;VALUE=DATE:${addDays(p.examDate,1).replace(/-/g,"")}`,"END:VEVENT","END:VCALENDAR"];
   if(await saveFile(`optik-yds-hatirlaticilar.ics`,lines.join("\r\n"),"text/calendar","#icsOut"))toast("Takvim dosyası hazır. Telefonunda açıp takvimine ekle.")}
 /* Çalışma defteri: birikimli. Kapak → içindekiler → nerede duruyorsun → konular → hata analizi →
    hata tekrar testi (her tuzak için YENİ soru) → kelimeler → cep kartı → açıklamalı cevap anahtarı (mobildeki src/lib/defter.ts ile aynı) */
@@ -3214,14 +3271,14 @@ function defterHTML(){const e=esc;const {first,weeks}=defterSpan();const p=S.pro
     {t:"Cep kartı",d:"tek bakışta bütün kurallar",h:dPocket()},
     {t:"Cevap anahtarı",d:"kısa açıklamalarla",h:retest.length?`<h3>Hata tekrar testi</h3><div class="keys">${retest.map(({q},i)=>`<span><b>H${i+1}</b> ${LETTERS[q.a]}</span>`).join("")}</div>${retest.map(({q},i)=>`<p><b>H${i+1} → ${LETTERS[q.a]}) ${e(q.o[q.a])}:</b> ${inl(e(q.tip||q.x))}</p>`).join("")}`:"<p>—</p>"}
   ];
-  const cover=`<div class="cover"><div class="k">YDS · KİŞİSEL ÇALIŞMA DEFTERİ</div><h1>YDS Çalışma Defteri</h1><p style="font-size:16px">Konu anlatımların, çözümlü örnekler, hata analizin ve hata tekrar testin. Adım adım, tekrar edilebilir.</p>
+  const cover=`<div class="cover"><div class="k">${EXN()} · KİŞİSEL ÇALIŞMA DEFTERİ</div><h1>${EXN()} Çalışma Defteri</h1><p style="font-size:16px">Konu anlatımların, çözümlü örnekler, hata analizin ve hata tekrar testin. Adım adım, tekrar edilebilir.</p>
 <div class="stats"><div class="stat"><span>Sınav</span><b>${fmtShort(p.examDate)}</b></div><div class="stat"><span>Hedef</span><b>${p.target}+</b></div><div class="stat"><span>Sınava kalan</span><b>${left>=0?left+" gün":"—"}</b><span>${fmtShort(today())} itibarıyla</span></div></div>
 <div class="k">BU DEFTERDE</div><ul><li>${topics.length} konu bölümü, ${exN} çözümlü örnek</li><li>${S.mistakes.length} hatanın türüne göre analizi</li><li>${retest.length} soruluk hata tekrar testi</li><li>${S.vocab.length} kelime ve kalıp</li><li>Cep kartı</li><li>Açıklamalı cevap anahtarı</li></ul>
 <p class="q">“${dFams().some(([,f])=>f.light==="red")?"Aynı tuzağa ikinci kez düşmemek, yeni konu öğrenmekten hızlı puan getirir.":"Bilgi sende. Her boşlukta 10 saniyelik kontrol: soru tipi → etiket → şık."}”</p>
 <p style="margin-top:60px;font-size:12px">Hafta ${weeks} · ${fmtDate(first)} – ${fmtDate(today())} · Cevap anahtarı en sonda</p></div>`;
   const toc=`<h2>İçindekiler</h2><table class="toc">${secs.map((s,i)=>`<tr><td>${i+1}</td><td><b>${e(s.t)}</b></td><td>${e(s.d)}</td></tr>`).join("")}</table>
 <h2 style="margin-top:18px">Bu defter nasıl kullanılır?</h2><div class="cards"><div class="card"><b style="font-size:13px">1 · Önce konuyu oku</b><small>Her bölüm kuralın mantığıyla başlar, sonra çözümlü örnekler gelir.</small></div><div class="card"><b style="font-size:13px">2 · Hata analizine bak</b><small>Hatalar türüne göre gruplu; “tekrar” rozeti aynı tuzağa yeniden düştüğünü gösterir.</small></div><div class="card"><b style="font-size:13px">3 · Hata tekrar testi</b><small>Her tuzak için yeni soru. Süre tut: soru başına ~75 sn, önce etiketi yaz.</small></div><div class="card"><b style="font-size:13px">4 · Cep kartı</b><small>Akşam tekrarında ya da sınav sabahı ona bak.</small></div></div>`;
-  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>YDS Çalışma Defteri · ${fmtShort(today())}</title><style>${DEFTER_CSS}</style></head><body>${cover}${toc}
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>${EXN()} Çalışma Defteri · ${fmtShort(today())}</title><style>${DEFTER_CSS}</style></head><body>${cover}${toc}
 ${secs.map((s,i)=>`<div class="sec"><span class="no">${i+1}</span><div><h2>${e(s.t)}</h2><small>${e(s.d)}</small></div></div>${s.h}`).join("")}
 </body></html>`}
 async function exportDefter(){if(await saveFile(`yds-defter-${today()}.html`,defterHTML(),"text/html","#dlOut"))toast("Defter indirildi. Tarayıcıda açıp yazdır → PDF olarak kaydet.")}

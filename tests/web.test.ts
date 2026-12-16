@@ -15,18 +15,18 @@ const html = fs.readFileSync(path.join(root, "web", "optik.html"), "utf8");
 const script = html.match(/<script>([\s\S]*?)<\/script>/)![1];
 
 // Sayfayı çalıştırır; açılış çağrılarını (yönlendirme, hatırlatıcı, bulut) atlar
-function loadPage(): any {
+function loadPage(store: Record<string, string> = {}): any {
   const el: any = new Proxy(function () {}, { get: (_t, k) => (k === "value" ? "" : el), apply: () => el, set: () => true });
   const noop = () => 0;
   const ctx: any = {
     console, Date, Math, JSON, Promise, URL,
     setTimeout: noop, clearTimeout: noop, setInterval: noop, clearInterval: noop,
     document: el, window: el, navigator: {}, location: { hash: "" },
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: { getItem: (k: string) => (k in store ? store[k] : null), setItem: (k: string, v: string) => { store[k] = String(v); }, removeItem: (k: string) => { delete store[k]; } },
     addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
   };
   vm.createContext(ctx);
-  vm.runInContext(script.replace("route();checkReminders();initCloud();", "") + "\n;globalThis.__=()=>({S,P,CURRICULUM,LESSONS,BANK_ALL,POCKET,defaultState,normalize,activeTopic,lessonHTML,defterHTML,addDays,today});", ctx);
+  vm.runInContext(script.replace("route();checkReminders();initCloud();", "") + "\n;globalThis.__=()=>({S,P,CURRICULUM,LESSONS,BANK_ALL,POCKET,defaultState,normalize,activeTopic,lessonHTML,defterHTML,addDays,today,setExam,bankSection,mockLayout,EXAM:()=>EXAM,LK:()=>LK});", ctx);
   return ctx;
 }
 
@@ -87,5 +87,55 @@ describe("çalışan sayfa", () => {
     expect(secs).toEqual(["Nerede duruyorsun?", "Altın kural: “Fiil var mı?”", "Hata analizi", "Hata tekrar testi", "Kelime listesi", "Cep kartı", "Cevap anahtarı"]);
     expect(h).toContain("Hızlı tatbikat (cevaplar yanında)");
     expect(h).toContain('<span class="hno">H1</span>');
+  });
+});
+
+describe("YÖKDİL (web)", () => {
+  const inField = ["okuma", "cloze", "tamamlama", "ceviri", "paragraf", "bozan"];
+
+  test("soru alanları mobille aynı", () => {
+    const W = loadPage().__();
+    const mob = new Map(BANK_ALL.map((x) => [x.bid, x.fld || null]));
+    expect(W.BANK_ALL.filter((x: any) => mob.get(x.bid) !== x.fld).map((x: any) => x.bid)).toEqual([]);
+  });
+
+  test("sınav değişince konu listesi, deneme düzeni ve kayıt ayrı; YDS verisi korunur", async () => {
+    const store: Record<string, string> = {};
+    const ctx = loadPage(store);
+    let W = ctx.__();
+    W.S.mocks.push({ id: "yds-deneme", date: W.today(), label: "Mini deneme", n: 20, c: 15, score: 75 });
+    await W.setExam("yokdil", "saglik");
+    W = ctx.__();
+    expect(W.EXAM()).toBe("yokdil");
+    expect(W.LK()).toBe("optik-yokdil-v2");
+    expect(W.S.profile.alan).toBe("saglik");
+    expect(W.S.mocks).toEqual([]);
+    expect(W.CURRICULUM.map((c: any) => c.id)).not.toContain("t19");
+    expect(W.CURRICULUM).toHaveLength(CURRICULUM.length - 2);
+    expect(W.mockLayout("full").reduce((a: number, [, n]: [string, number]) => a + n, 0)).toBe(80);
+    expect(W.mockLayout("full").map(([s]: [string, number]) => s)).not.toContain("diyalog");
+    await W.setExam("yds", null);
+    W = ctx.__();
+    expect(W.S.mocks.map((m: any) => m.id)).toEqual(["yds-deneme"]);
+    expect(JSON.parse(store["optik-yokdil-v2"]).profile.alan).toBe("saglik");
+  });
+
+  test.each(["fen", "saglik", "sosyal"])("%s: art arda üç tam deneme o alandan ve tekrarsız", async (f) => {
+    const ctx = loadPage();
+    await ctx.__().setExam("yokdil", f);
+    const W = ctx.__();
+    const old = new Set<string>();
+    for (let j = 0; j < 3; j++) {
+      const used = new Set<string>();
+      const qs: any[] = [];
+      for (const [s, n] of W.mockLayout("full")) {
+        const got = W.bankSection(s, n, used);
+        expect([j + 1, s, got && got.length]).toEqual([j + 1, s, n]);
+        qs.push(...got);
+      }
+      expect(qs.filter((x) => inField.includes(x.sec) && x.fld !== f).map((x) => `${j + 1}. deneme ${x.sec}`)).toEqual([]);
+      expect(qs.filter((x) => old.has(x.bid)).map((x) => `${j + 1}. deneme ${x.sec}`)).toEqual([]);
+      qs.forEach((x) => { old.add(x.bid); W.S.seen[x.bid] = `2026-01-0${j + 1}`; });
+    }
   });
 });
