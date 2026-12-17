@@ -9,7 +9,7 @@ import { useSyncExternalStore } from "react";
 import { AppState, Platform } from "react-native";
 import { EXAM_IDS } from "../data/exams";
 import { allStates, defaultState, normalize, onSaved, replaceState } from "./store";
-import { mergeStates, packCloud, unpackCloud } from "./sync";
+import { mergeStates, nextUpd, packCloud, unpackCloud } from "./sync";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -170,7 +170,7 @@ export async function resetCloud(id: string): Promise<void> {
   try {
     const { data, error } = await sb.from(TABLE).select("data").eq("user_id", uid).maybeSingle();
     if (error) throw error;
-    const fresh = { ...defaultState(id), upd: Date.now() };
+    const fresh = { ...defaultState(id), upd: nextUpd(unpackCloud(data?.data)[id]?.upd) };
     const up = await sb.from(TABLE).upsert({ user_id: uid, data: packCloud({ ...unpackCloud(data?.data), [id]: fresh }), updated_at: new Date().toISOString() });
     if (up.error) throw up.error;
   } finally {

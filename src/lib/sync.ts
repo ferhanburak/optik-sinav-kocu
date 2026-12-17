@@ -2,6 +2,14 @@
 // Kayıt listeleri birleştirilir; tek değerli alanlarda (profil, plan, konular) son değişen taraf kazanır.
 import type { State } from "../types";
 
+/**
+ * Yeni değişiklik damgası. Cihaz saati geride olsa bile önceki damgadan (bulutla birleşince öbür cihazın
+ * damgası da buna dahil) her zaman büyüktür; böylece eşitlemeden sonraki yerel değişiklik eski sayılmaz.
+ */
+export function nextUpd(prev?: number, now = Date.now()): number {
+  return Math.max(now, (prev || 0) + 1);
+}
+
 type Keyed<T> = (x: T) => string;
 
 /** İki listeyi anahtara göre birleştirir; çakışmada pick kazananı seçer. */

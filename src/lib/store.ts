@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { curriculumOf, EXAM_IDS } from "../data/exams";
 import type { Profile, State } from "../types";
 import { addDays, today } from "./dates";
+import { nextUpd } from "./sync";
 
 /** Her sınavın kaydı ayrı anahtarda durur (YDS: "optik-yds-v2") */
 const keyOf = (id: string) => `optik-${id}-v2`;
@@ -108,7 +109,7 @@ function put(id: string, next: State) {
 
 /** Açık sınavdaki değişikliği ekrana yansıtır ve kısa bir gecikmeyle cihaza yazar. */
 export function save() {
-  S.upd = Date.now();
+  S.upd = nextUpd(S.upd);
   trim(S);
   emit();
   persist(examId);
@@ -131,7 +132,7 @@ export function openExam(id: string) {
 export function setRemind(on: boolean) {
   for (const id of Object.keys(all)) {
     all[id].profile.remind = on;
-    all[id].upd = Date.now();
+    all[id].upd = nextUpd(all[id].upd);
     persist(id);
   }
   emit();
@@ -161,7 +162,7 @@ export async function load() {
 export function resetExam(id = examId) {
   const next = defaultState(id);
   next.profile.remind = stateOf(id).profile.remind;
-  next.upd = Date.now();
+  next.upd = nextUpd(stateOf(id).upd);
   put(id, next);
   emit();
   changed();

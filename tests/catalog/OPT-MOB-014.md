@@ -24,6 +24,7 @@ Birleştirme (mergeStates) ayrıntıları. Yanlışsa kullanıcının çalışma
 - Aile, kelime ve konu kaydında çok kullanılan taraf kazanır, eşitlikte yeni taraf
 - dayMode ve seen birleşir
 - Girdi nesneleri değişmez
+- Saat kayması: değişiklik damgası (nextUpd) hep önceki damgadan büyük; saati geride olan cihazın eşitlemeden sonraki değişikliği, saati ileride olan cihazın eski değerine kaybolmaz
 
 ## Adımlar
 

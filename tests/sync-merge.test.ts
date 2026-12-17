@@ -1,6 +1,6 @@
 // OPT-MOB-014 mergeStates ayrıntıları
 import { defaultState } from "../src/lib/store";
-import { mergeStates } from "../src/lib/sync";
+import { mergeStates, nextUpd } from "../src/lib/sync";
 import type { Attempt } from "../src/types";
 
 const att = (t: number, fam = "eh"): Attempt => ({ t, fam, sec: "gramer", ok: 1, fin: 1, u: 0, s: 10, src: "o", rep: 0, lab: "" });
@@ -79,5 +79,25 @@ describe("OPT-MOB-014 mergeStates", () => {
     mergeStates(A, B);
     expect(A.attempts).toHaveLength(1);
     expect(B.attempts).toHaveLength(1);
+  });
+  test("saati geri cihazda eşitlemeden sonraki değişiklik kazanır (saat kayması)", () => {
+    const ILERI = 1_000_000, GERI = ILERI - 3_600_000; // B'nin saati bir saat ileride
+    const A = defaultState(), B = defaultState();
+    A.upd = nextUpd(A.upd, GERI); A.profile.target = 60;
+    B.upd = nextUpd(B.upd, ILERI); B.profile.target = 80;
+    // A, B'nin kaydıyla eşitlenir; B ileride olduğu için onun değeri gelir
+    const A2 = mergeStates(A, B);
+    expect(A2.profile.target).toBe(80);
+    // Gerçek zamanda daha sonra A'da değişiklik yapılır; A'nın saati hâlâ geride
+    A2.profile.target = 65; A2.upd = nextUpd(A2.upd, GERI + 60_000);
+    expect(A2.upd).toBeGreaterThan(B.upd!);
+    // Bulutta B'nin kaydı dururken A'nın değişikliği iki yönde de kazanır
+    expect(mergeStates(A2, B).profile.target).toBe(65);
+    expect(mergeStates(B, A2).profile.target).toBe(65);
+  });
+  test("nextUpd saat ilerideyse saati, gerideyse önceki damga + 1'i verir", () => {
+    expect(nextUpd(10, 500)).toBe(500);
+    expect(nextUpd(900, 500)).toBe(901);
+    expect(nextUpd(undefined, 500)).toBe(500);
   });
 });
