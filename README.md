@@ -30,7 +30,7 @@ Telefona **Expo Go** uygulamasını kur ve terminalde çıkan QR kodu okut. Tara
 
 | Komut | Ne yapar |
 |---|---|
-| `npm test` | Jest testleri: motor (içerik, ışıklar, setler, denemeler, kelimeler, plan, eşitleme), gizli anahtar taraması; Supabase RLS testleri `SUPABASE_DB_URL` varsa çalışır (CI'da test-hub kurar) |
+| `npm test` | Jest testleri: motor (içerik, ışıklar, setler, denemeler, kelimeler, plan, eşitleme), ekran akışları (sınav ekleme, oturum, deneme), gizli anahtar taraması; Supabase RLS testleri `SUPABASE_DB_URL` varsa çalışır (CI'da test-hub kurar) |
 | `npm run test:hub` | Aynı testler, sonucu test-hub için `test-results/test-hub-unit.json` dosyasına yazar |
 | `npm run typecheck` | TypeScript tip kontrolü yapar |
 | `npm run build:web` | `src/content` içeriğini web sürümüne (`web/optik.html`) gömer |
@@ -46,7 +46,7 @@ Telefona **Expo Go** uygulamasını kur ve terminalde çıkan QR kodu okut. Tara
 | `src/ui/` | Ortak bileşenler, soru kartı, konu anlatımı görünümü, grafikler |
 | `src/screens/` | Sınavlarım, Bugün, Plan, Deneme, Defter (kelimeler dahil), İlerleme, profil ve sınav ayarları |
 | `src/players/` | Günlük oturum, drill, seviye testi, deneme, kelime tekrarı |
-| `tests/` | Jest testleri: motor (`logic.test.ts`), Supabase RLS (`rls/`), gizli anahtar taraması (`security/`); test kartları `tests/catalog/` |
+| `tests/` | Jest testleri: motor (`logic.test.ts`), ekran akışları (`ui-flows.test.tsx`), Supabase RLS (`rls/`), gizli anahtar taraması (`security/`); test kartları `tests/catalog/` |
 | `supabase/migrations/` | Bulut tablosu ve erişim kuralları |
 | `web/` | Tek sayfalık önceki web sürümü (Claude Artifact) |
 | `docs/analysis/` | test-hub analizinin ürettiği belgeler: SRS, SDD, test raporu ve fonksiyon listesi (otomatik üretildi, kontrol edilmedi) |
